@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-07",
+  "ventures": [
+    {
+      "id": "fictional-example",
+      "brand": "Fictional example (not iTechLounge data)",
+      "legal_entity": null,
+      "dimensions": {
+        "product": null,
+        "traction": null,
+        "market": null,
+        "financials": null,
+        "governance": null,
+        "team": null
+      }
+    }
+  ]
+}

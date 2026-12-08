@@ -30,3 +30,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local Seed working copies (keep actual evidence outside the repository)
+/seed-private/
+/fundraising/private/
+__pycache__/
+*.pyc
