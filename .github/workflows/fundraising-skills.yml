@@ -1,0 +1,45 @@
+name: Fundraising skill checks
+on:
+  pull_request:
+    paths:
+      - '.agents/skills/seed-*/**'
+      - 'fundraising/**'
+      - 'tools/fundraising/**'
+      - '.github/workflows/fundraising-skills.yml'
+  push:
+    paths:
+      - '.agents/skills/seed-*/**'
+      - 'fundraising/**'
+      - 'tools/fundraising/**'
+      - '.github/workflows/fundraising-skills.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tools/fundraising -p 'test_*.py' -v
+      - name: Validate skill metadata and empty public-safe templates
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          skills = list(Path(".agents/skills").glob("seed-*/SKILL.md"))
+          assert len(skills) == 24, len(skills)
+          for p in skills:
+              text = p.read_text()
+              assert text.startswith("---\nname: "+p.parent.name+"\ndescription: ")
+              assert "fundraising/POLICY.md" in text
+          portfolio = json.loads(Path("fundraising/templates/portfolio.json").read_text())
+          assert portfolio["ventures"] == [] and portfolio["as_of"] is None
+          planning = json.loads(Path("fundraising/templates/planning.json").read_text())
+          assert planning == {"schema_version": 1, "as_of": None, "records": [], "candidates": []}
+          PY

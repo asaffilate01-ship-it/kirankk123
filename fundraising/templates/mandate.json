@@ -1,0 +1,18 @@
+{
+  "issuer": null,
+  "jurisdiction": null,
+  "brand": null,
+  "route": null,
+  "currency": null,
+  "raise_amount": null,
+  "investment_instrument": null,
+  "approved_terms": null,
+  "cap_table_evidence": null,
+  "ip_ownership_evidence": null,
+  "use_of_funds": [],
+  "approval": {
+    "status": "draft",
+    "approved_by": null,
+    "approved_at": null
+  }
+}
