@@ -26,6 +26,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python -m pip install -r tools/fundraising/requirements-mcp.txt
       - run: python -m unittest discover -s tools/fundraising -p 'test_*.py' -v
       - name: Validate skill metadata and empty public-safe templates
         run: |
@@ -42,4 +43,7 @@ jobs:
           assert portfolio["ventures"] == [] and portfolio["as_of"] is None
           planning = json.loads(Path("fundraising/templates/planning.json").read_text())
           assert planning == {"schema_version": 1, "as_of": None, "records": [], "candidates": []}
+          seed = json.loads(Path("fundraising/templates/seed.json").read_text())
+          assert seed["as_of"] is None and seed["schema_version"] == 1
+          assert all(v == [] for k, v in seed.items() if k not in {"schema_version", "as_of"})
           PY
