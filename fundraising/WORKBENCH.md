@@ -14,4 +14,4 @@ Unknown values stay null, never zero by default. Do not create unsupported scena
 
 ## Remaining phases
 
-Multi-stream scenarios, monthly customer/churn cohorts, five-year cash flow, financing, tax, capex and runway are subsequent phases, requiring verified opening balances and approved assumptions. Legal review, source authenticity, production validation and investor publication are separate approval gates.
+The separate [operations workbench](OPERATIONS.md) adds explicit multi-stream 36/60-month cash scenarios with churn, financing, scheduled tax and capex assumptions. Full cohort accounting, consolidated statements, VAT, statutory tax and verified cash forecasts remain separate phases. Legal review, source authenticity, production validation and investor publication are separate approval gates.
