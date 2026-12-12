@@ -39,3 +39,7 @@ Supply the actual revision and time, not the example. The exporter never contact
 Follow the existing Omniqora migration state machine. Do not replicate its private registry into this public repo. Import only public-safe projections. For operational integration, obtain a dedicated read-only service binding with least privilege and a verified destination; never share a global service role. Model outputs are suggestions, never authority. Keep production provider activation disabled until evidence and authorised approval are recorded.
 
 The command centre exposes the twelve release requirements as non-interactive criteria: no artificial completion toggles or fabricated counts. Prioritise a verified vertical pilot before bulk migration. Existing fundraising data boundaries in AGENTS.md remain mandatory.
+
+## P8 public PWA foundation
+
+The root manifest and scalable app icons support a standalone launch from the corporate home. The service worker responds only to same-origin, exact allowlisted public GET document navigations without a query string, and only substitutes a static bilingual offline message on network failure. It does not cache responses, assets, forms or accounts; does not intercept private routes, APIs or mutations; and provides no background sync. The offline page is not a delivered enquiry. Browser installation support, actual icon appearance, responsive/keyboard behaviour, iOS/Android native builds, signing and store approvals remain unverified. No confidential private workspace is made available offline.
