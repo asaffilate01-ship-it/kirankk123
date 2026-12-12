@@ -96,6 +96,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "stylesheet", href: workspaceCss },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "apple-touch-icon", href: "/favicon.png" },
     ],
@@ -145,6 +146,15 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const path = useRouterState({ select: (state) => state.location.pathname });
   const corporate = ["/", "/services", "/industries", "/about", "/contact"].includes(path);
+
+  useEffect(() => {
+    // Registration does not imply installation or offline account functionality.
+    if (corporate && window.isSecureContext && "serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/service-worker.js", { scope: "/", updateViaCache: "none" }).catch(() => {
+        // Unsupported or blocked registrations must not break the website.
+      });
+    }
+  }, [corporate]);
 
   return (
     <QueryClientProvider client={queryClient}>

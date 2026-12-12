@@ -21,7 +21,7 @@ jobs:
         with:
           bun-version: '1.3.11'
       - name: Aggregate exchange and private response tests
-        run: node --experimental-strip-types --test tests/group-evidence.test.mjs tests/private-response.test.mjs
+        run: node --experimental-strip-types --test tests/group-evidence.test.mjs tests/private-response.test.mjs tests/pwa.test.mjs
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
       - name: Production website build
