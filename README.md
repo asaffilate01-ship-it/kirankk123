@@ -49,3 +49,7 @@ MARKETING_SESSION_SECRET=<long-random-marketing-session-secret>
 Use different investor and marketing passwords. The two gates use separate cookies, browser tokens and signed token purposes, so unlocking one area does not unlock the other.
 
 Corporate media manifests retain the source Lovable asset IDs. Verify media resolution after Lovable sync; these assets are served by the hosting proxy, not Vite output.
+
+## Group platform v1
+
+See [group platform implementation and activation gates](docs/GROUP-PLATFORM.md). The existing private portfolio links to the planning-only `/internal` workspace. Run the aggregate exporter locally; never commit its input or output. The group quality workflow separately checks website build, typecheck and regression tests.
