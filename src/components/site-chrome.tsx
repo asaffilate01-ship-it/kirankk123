@@ -248,6 +248,7 @@ export function ContactSection({ full = false }: { full?: boolean }) {
   });
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!f.consent) return;
     location.href = `mailto:${email}?subject=${encodeURIComponent(
       (de ? "Projektanfrage — " : "Project enquiry — ") + f.name,
     )}&body=${encodeURIComponent(
@@ -284,11 +285,11 @@ export function ContactSection({ full = false }: { full?: boolean }) {
         <div className="fieldRow">
           <label>
             Your name
-            <input required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+            <input required maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
           </label>
           <label>
             Business
-            <input value={f.business} onChange={(e) => setF({ ...f, business: e.target.value })} />
+            <input maxLength={160} value={f.business} onChange={(e) => setF({ ...f, business: e.target.value })} />
           </label>
         </div>
         <label>
@@ -296,6 +297,7 @@ export function ContactSection({ full = false }: { full?: boolean }) {
           <input
             required
             type="email"
+            maxLength={254}
             value={f.email}
             onChange={(e) => setF({ ...f, email: e.target.value })}
           />
@@ -319,6 +321,7 @@ export function ContactSection({ full = false }: { full?: boolean }) {
           <textarea
             required
             rows={5}
+            maxLength={1500}
             value={f.message}
             onChange={(e) => setF({ ...f, message: e.target.value })}
           />
@@ -332,8 +335,9 @@ export function ContactSection({ full = false }: { full?: boolean }) {
           />
           <span>I agree that iTechLounge may use these details to respond.</span>
         </label>
+        <p role="note">{de ? "Öffnet Ihr E-Mail-Programm. Die Anfrage wird erst beim Senden dort übermittelt." : "Opens your email app. Your enquiry is not sent until you send it there."}</p>
         <button>
-          Prepare enquiry <Send size={17} />
+          {de ? "E-Mail-Entwurf öffnen" : "Open email draft"} <Send size={17} />
         </button>
       </form>
     </section>
