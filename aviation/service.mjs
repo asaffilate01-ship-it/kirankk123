@@ -60,10 +60,13 @@ CREATE INDEX IF NOT EXISTS by_tenant ON events(region,ref,seq);`);
     const save = (ref, data) =>
       write.run(region, ref, id, JSON.stringify(data));
     const owned = (e) => admin || review || e.learner === id || e.tutor === id;
+    const verified = (host, sector) =>
+      latest.get("host-" + host + "-" + sector)?.state === "verified";
     const visible = (e) =>
       owned(e) ||
       (role === "employer" &&
         e.employer === id &&
+        verified(id, e.sector) &&
         [
           "consented",
           "accepted",
@@ -123,6 +126,27 @@ CREATE INDEX IF NOT EXISTS by_tenant ON events(region,ref,seq);`);
       });
       return;
     }
+    if (b.action === "agreement") {
+      check(valid(b.host) && valid(b.evidence) && index(b.sector, sectors));
+      const ref = "host-" + b.host + "-" + b.sector;
+      const previous = latest.get(ref);
+      check((previous?.seq ?? 0) === b.seq);
+      check(local.some((x) => x.id === b.host && x.role === "employer"));
+      check(
+        (admin && ["proposed", "paused"].includes(b.stage)) ||
+          (review &&
+            previous?.state === "proposed" &&
+            previous.actor !== id &&
+            b.stage === "verified"),
+      );
+      save(ref, {
+        host: b.host,
+        sector: b.sector,
+        evidence: b.evidence,
+        state: b.stage,
+      });
+      return;
+    }
     if (b.action === "gate") {
       check(index(b.phase, phases) && valid(b.evidence));
       const ref = "phase-" + b.phase,
@@ -171,6 +195,7 @@ CREATE INDEX IF NOT EXISTS by_tenant ON events(region,ref,seq);`);
           flow[e.state]?.[0] === role &&
           valid(b.evidence),
       );
+      if (e.employer) check(verified(e.employer, e.sector));
       next.state = flow[e.state][1];
       next.evidence = b.evidence;
       if (e.state === "requested") {
@@ -178,6 +203,7 @@ CREATE INDEX IF NOT EXISTS by_tenant ON events(region,ref,seq);`);
           local.some((x) => x.role === "tutor" && x.id === b.tutor) &&
             local.some((x) => x.role === "employer" && x.id === b.employer),
         );
+        check(verified(b.employer, e.sector));
         next.tutor = b.tutor;
         next.employer = b.employer;
       }

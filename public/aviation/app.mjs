@@ -311,6 +311,51 @@ function licences() {
       ),
     );
 }
+const referrals = {
+  UK: [
+    [
+      "British Airways • school and college experience",
+      "https://careers.ba.com/stepping-into-work-experience",
+    ],
+    [
+      "Luton Airport • careers and partners",
+      "https://www.london-luton.co.uk/careers",
+    ],
+    [
+      "Crosby Aviation • operations training",
+      "https://www.crosbyaviation.co.uk/ukoma",
+    ],
+    [
+      "Jobcentre Plus • recruitment",
+      "https://www.gov.uk/jobcentre-plus-help-for-recruiters/work-experience-apprenticeships",
+    ],
+  ],
+  DE: [
+    [
+      "Fraport • Ausbildung",
+      "https://www.fraport.com/de/newsroom/pressemitteilungen/2026/q2/fraport-oeffnet-bewerbungsportal.html",
+    ],
+    [
+      "Bundesagentur • provider approval",
+      "https://www.arbeitsagentur.de/institutionen/bildungstraeger/akkreditierung-zulassung",
+    ],
+  ],
+  PK: [
+    [
+      "PIA • IATA training",
+      "https://www.iata.org/en/training/courses/partner-network/pakistan-international-airlines/145653/",
+    ],
+    [
+      "UMT • flight dispatcher course",
+      "https://ias.umt.edu.pk/Walton-Aviation-TRG-School/Aviation-Courses.aspx",
+    ],
+    [
+      "Menzies • Islamabad",
+      "https://menziesaviation.com/our-network/islamabad-isb/",
+    ],
+    ["AirSial • jobs", "https://www.airsial.com/careers"],
+  ],
+};
 function experience() {
   main.innerHTML =
     '<h2>Build a placement brief</h2><p>Research targets only. No affiliation, vacancy or placement is implied.</p><div class="row"><select aria-label="Sector" id="sector">' +
@@ -336,6 +381,10 @@ function experience() {
         ),
       ),
     );
+  main.innerHTML +=
+    '<h3>Research providers and careers</h3><div class="row">' +
+    referrals[region].map(([n, url]) => link(url, n)).join("") +
+    "</div>";
   function brief() {
     const s = $("sector").selectedIndex;
     $("brief").innerHTML = notice(
@@ -513,6 +562,53 @@ async function workspace(body = { action: "read" }) {
           }),
         ) +
         "</details>";
+    if (["coordinator", "reviewer"].includes(role)) {
+      const hosts = rows.filter((e) => e.host);
+      main.innerHTML +=
+        "<details><summary>Employer and provider agreements</summary><p>Assign each employer code to a single organisation. Verify the external agreement, site, sector and expiry before matching. Pause an agreement to stop employer access and progression.</p>" +
+        (role === "coordinator"
+          ? '<form data-action="agreement" data-stage="proposed" data-seq="0">' +
+            pick("employer").replace('name="employer"', 'name="host"') +
+            '<label>Sector <select name="sector">' +
+            options(sectors) +
+            "</select></label>" +
+            evidence +
+            "<button>Propose host</button></form>"
+          : "") +
+        grid(
+          hosts.map((e) => {
+            const stage =
+              role === "coordinator"
+                ? e.state === "paused"
+                  ? "proposed"
+                  : "paused"
+                : e.state === "proposed"
+                  ? "verified"
+                  : null;
+            return card(
+              sectors[e.sector],
+              e.host,
+              e.state + " • " + e.evidence,
+              stage
+                ? '<form data-action="agreement" data-stage="' +
+                    stage +
+                    '" data-seq="' +
+                    e.seq +
+                    '" data-sector="' +
+                    e.sector +
+                    '" data-host="' +
+                    e.host +
+                    '">' +
+                    evidence +
+                    "<button>Mark " +
+                    stage +
+                    "</button></form>"
+                : "",
+            );
+          }),
+        ) +
+        "</details>";
+    }
     const placements = rows.filter((e) => Number.isInteger(e.course));
     main.innerHTML += placements.length
       ? grid(

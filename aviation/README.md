@@ -26,3 +26,4 @@ For FAA approval review 14 CFR 65 Subpart C and Appendix A, including training o
 ## External integration limits
 
 Country education links and DispatchDeck use ordinary navigation without identity transfer. FlightLounge, Travnexa, rail bookings and Viazeno are exercises only. Do not point training flows at live ticketing or passenger systems. Before integration confirm domains, sandbox contracts, data-controller roles, signed result formats, consent revocation and replay protection. Test mobile, tablet, desktop and hosted error routing with synthetic accounts before announcing a pilot.
+Host onboarding requires coordinator proposal and independent verification by sector before assignment. Use pause on expiry or suspension. Pausing blocks further employer reads and progress. Never reuse an employer ID. For local browser checks with Playwright installed, set CHROMIUM_PATH to the Chromium executable and run python aviation/browser.py from the repository root.

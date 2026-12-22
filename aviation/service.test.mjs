@@ -56,6 +56,19 @@ test("case boundaries, consent, mandatory checks, double action, QA and withdraw
     practice: { kind: "bank-0", score: 4 },
   });
   const orig = await current();
+  await call(4, "advance", { ...orig, tutor: "id2", employer: "id3" }, 403);
+  const update = (seq, stage) => ({
+    host: "id3",
+    sector: 1,
+    evidence: "MOU1",
+    stage,
+    seq,
+  });
+  await call(4, "agreement", update(0, "proposed"));
+  const hostSeq = async () => (await call(4)).find((x) => x.host === "id3").seq;
+  await call(4, "agreement", update(await hostSeq(), "verified"), 403);
+  await call(5, "agreement", update(await hostSeq(), "verified"));
+
   await call(6, "advance", { ...orig, tutor: "id2", employer: "id3" }, 403);
   await call(4, "advance", { ...orig, tutor: "id2", employer: "id3" });
   await call(2, "advance", orig, 403);
@@ -66,6 +79,10 @@ test("case boundaries, consent, mandatory checks, double action, QA and withdraw
   await call(0, "advance", { ...(await current()), consent: true });
   assert.equal((await call(3))[0].learner, undefined);
   assert.deepEqual(await call(7), []);
+  await call(4, "agreement", update(await hostSeq(), "paused"));
+  assert.deepEqual(await call(3), []);
+  await call(4, "agreement", update(await hostSeq(), "proposed"));
+  await call(5, "agreement", update(await hostSeq(), "verified"));
   await call(3, "advance", await current());
   await call(4, "advance", await current(), 403);
   await call(4, "advance", {
