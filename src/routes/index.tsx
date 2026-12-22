@@ -151,6 +151,14 @@ function HomePage() {
         <span>IMPROVE</span>
       </section>
       <Expertise />
+      <section className="mx-auto my-8 max-w-5xl rounded-2xl border p-6">
+          <h2 className="text-xl font-semibold">Aviation Academy</h2>
+          <p className="mt-2 text-sm">iTech Education and iTech Travel • Study routes in the UK, Pakistan and Germany.</p>
+          <div className="mt-2 flex flex-wrap gap-x-5"><a referrerPolicy="no-referrer" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4" href="/aviation.html?country=UK#0">Course pathways ↗</a>
+          <a referrerPolicy="no-referrer" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4" href="/aviation.html?country=UK#2">IATA practice ↗</a>
+          <a referrerPolicy="no-referrer" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4" href="/aviation.html?country=UK#5">Work experience ↗</a>
+          <a referrerPolicy="no-referrer" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4" href="/aviation.html?country=UK#6">Travel systems ↗</a></div>
+        </section>
       <section className="section">
         <div className="sectionHead">
           <div>
