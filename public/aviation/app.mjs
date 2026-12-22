@@ -1,4 +1,5 @@
 import {connection,signIn,signOut,call} from "./cloud.mjs";
+import {classroom} from "./classroom.mjs";
 import {lab} from "./lab.mjs";
 import {library,clearStudy} from "./study.mjs";
 import {
@@ -795,6 +796,22 @@ async function workspace(body = { action: "read" }) {
             workspace(b);
         }),
     );
+    if(role!=="employer"&&!['127.0.0.1','localhost'].includes(location.hostname)){
+      const host=document.createElement('section')
+      host.id="classroom"
+      main.querySelector("#exit").parentElement.after(host)
+      const ticket=session
+      classroom(host,role,async payload=>{
+        if(ticket!==session||!host.isConnected)throw Error()
+        const {connection}=await import("./cloud.mjs")
+        const {url,key}=await connection()
+        const res=await fetch(url+'/rest/v1/rpc/academy_classroom',{method:'POST',credentials:'omit',
+          cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
+          headers:{apikey:key,Authorization:'Bearer '+ticket,'Content-Type':'application/json'},body:JSON.stringify({b:payload})})
+        if(!res.ok)throw Error()
+        return res.json()
+      })
+    }
   } catch {
     if (version === attempt) {
       void signOut(session);session = null;

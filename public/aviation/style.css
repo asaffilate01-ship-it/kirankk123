@@ -205,3 +205,6 @@ textarea {
 #bench textarea,#bench select{display:block;margin-block:8px}#bench blockquote{margin:10px 0;padding:15px;border-left:4px solid #167568;background:#eff7f7;white-space:pre-wrap}
 #deskActions{justify-content:flex-start}#bench button{min-height:44px}#bench h2{margin-top:14px}
 @media print{.labnav,#plan textarea,#plan .row{display:none}}
+#classroom{padding-block:1.4rem}#classroom article,#classroom form{margin-block:1rem;width:100%;overflow-wrap:anywhere}
+#classroom label{display:block;margin-bottom:12px}#classroom input,#classroom select{max-width:100%}
+#classroom article>*{max-width:100%}

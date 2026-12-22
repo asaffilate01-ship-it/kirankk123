@@ -13,7 +13,7 @@ try:
    page.set_viewport_size({'width':width,'height':860})
    page.goto('http://127.0.0.1:8787/aviation.html?country='+locale)
    for i in [0,1,2,3,4,5,6,8,7]:
-    page.locator('nav a').nth(i).click()
+    if i:page.locator('nav a').nth(i).click()
     page.wait_for_selector('nav a[aria-current][href="#'+str(i)+'"]')
     assert page.evaluate('document.body.scrollWidth<=innerWidth'),(i,width)
     if i==0:
@@ -76,6 +76,21 @@ try:
    page.select_option('#planCourse','23')
    assert page.inner_text('#objective')
    assert page.evaluate('document.body.scrollWidth<=innerWidth')
+  page.evaluate("""async ()=>{
+   const {classroom}=await import('/aviation/classroom.mjs')
+   const root=document.querySelector('main')
+   const log=[{revision:1,time:'2026-12-22T12:00:00Z',status:'submitted',payload:{note:'<b>Test fictional note</b>',choice:'Refer',value:20}}]
+   await classroom(root,'tutor',async b=>{
+    if(b.op==='list')return [{id:'synthetic',course:8,learner:'LE1',tutor:'TU2',log}]
+    if(b.op!=='mark'||b.revision!==1||b.marks.length!==4)throw Error()
+    log.push({revision:2,status:b.decision,time:'2026-12-22T12:10:00Z',payload:b})
+   })
+  }""")
+  assert not page.locator('main details b').count()
+  for select in page.locator('main select').all():select.select_option('2')
+  page.fill('main textarea','Fictional classroom feedback')
+  page.click('button[value=reviewed]')
+  page.wait_for_selector('text=Fictional classroom feedback')
   assert not errors,errors
   print('Passed all tabs, 3 regions, 3 viewport widths and learner API')
 finally:p.terminate()
