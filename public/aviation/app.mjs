@@ -1,5 +1,6 @@
 import {
   countries,
+  approvals,
   courses,
   sources,
   partners,
@@ -20,6 +21,7 @@ const tabs = [
   "Work experience",
   "Travel systems",
   "Workspace",
+  "Approvals",
 ];
 const options = (items) =>
   items.map((x, i) => '<option value="' + i + '">' + x + "</option>").join("");
@@ -609,6 +611,60 @@ async function workspace(body = { action: "read" }) {
         ) +
         "</details>";
     }
+    if (["coordinator", "reviewer"].includes(role)) {
+      main.innerHTML +=
+        "<details><summary>Site and programme approval register</summary><p>Record the site and award as a unique controlled scope code. Verify authority, permitted delivery mode and review date externally. Internal review never confers approval.</p>" +
+        (role === "coordinator"
+          ? '<form data-action="permit" data-seq="0"><label>Body <select name="bodyId">' +
+            approvals
+              .map(([n, , , , r], i) =>
+                !r || r === region
+                  ? '<option value="' + i + '">' + n + "</option>"
+                  : "",
+              )
+              .join("") +
+            '</select></label><label>Scope code <input required name="scope" pattern="[A-Za-z0-9_]{2,48}"></label>' +
+            evidence +
+            '<label>Review by <input required type="date" name="due"></label><button>Log evidence</button></form>'
+          : "") +
+        grid(
+          rows
+            .filter((x) => x.scope)
+            .map((e) =>
+              card(
+                approvals[e.bodyId][0],
+                e.scope,
+                e.state +
+                  " • " +
+                  e.evidence +
+                  " • " +
+                  (e.due < new Date().toISOString().slice(0, 10)
+                    ? "Overdue "
+                    : "Review by ") +
+                  e.due,
+                role === "coordinator" || e.state === "logged"
+                  ? '<form data-action="permit" data-scope="' +
+                      e.scope +
+                      '" data-body-id="' +
+                      e.bodyId +
+                      '" data-seq="' +
+                      e.seq +
+                      '">' +
+                      evidence +
+                      (role === "coordinator"
+                        ? '<label>Review by <input required type="date" name="due"></label>'
+                        : "") +
+                      "<button>" +
+                      (role === "coordinator"
+                        ? "Replace evidence"
+                        : "Record internal check") +
+                      "</button></form>"
+                  : "",
+              ),
+            ),
+        ) +
+        "</details>";
+    }
     const placements = rows.filter((e) => Number.isInteger(e.course));
     main.innerHTML += placements.length
       ? grid(
@@ -706,7 +762,7 @@ async function workspace(body = { action: "read" }) {
             ...form.dataset,
             ...Object.fromEntries(new FormData(form)),
           };
-          for (const k of ["course", "sector", "seq", "phase"])
+          for (const k of ["course", "sector", "seq", "phase", "bodyId"])
             if (k in b) b[k] = Number(b[k]);
           for (const k of [
             "consent",
@@ -751,10 +807,27 @@ main.onclick = (e) => {
     $("brief").scrollIntoView();
   }
 };
+function approvalView() {
+  main.innerHTML =
+    '<div class="row"><h2>Provider approvals · ' +
+    countries[region][0] +
+    '</h2><button id="print">Print checklist</button></div>' +
+    notice(
+      "Select the awarding organisation for each course. Confirm approval for the exact legal entity, location, mode and programme before advertising. No provider relationship is implied.",
+    ) +
+    "<h3>Prepare once for each site</h3><p>Legal registration, facilities and insurance, organisation chart, tutor and assessor CVs, independent quality assurance, safeguarding and complaints, reasonable adjustments, exam controls, delivery plans, learner records and employer agreements.</p>" +
+    grid(
+      approvals
+        .filter((a) => !a[4] || a[4] === region)
+        .map(([n, t, d, url]) =>
+          card(t, n, d, link(url, "Check requirements")),
+        ),
+    );
+}
 function render() {
   attempt++;
   clearInterval(timer);
-  const n = /^#[0-7]$/.test(location.hash) ? Number(location.hash[1]) : 0;
+  const n = /^#[0-8]$/.test(location.hash) ? Number(location.hash[1]) : 0;
   if (n !== 7) session = null;
   $("intro").textContent =
     countries[region][1] +
@@ -773,9 +846,17 @@ function render() {
         "</a>",
     )
     .join("");
-  [catalogue, funds, prep, simulation, licences, experience, travel, workspace][
-    n
-  ]();
+  [
+    catalogue,
+    funds,
+    prep,
+    simulation,
+    licences,
+    experience,
+    travel,
+    workspace,
+    approvalView,
+  ][n]();
   window.scrollTo(0, 0);
 }
 window.onhashchange = render;

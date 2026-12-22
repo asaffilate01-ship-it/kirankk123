@@ -12,7 +12,7 @@ try:
   for width,locale in [(360,'DE'),(768,'PK'),(1440,'UK')]:
    page.set_viewport_size({'width':width,'height':860})
    page.goto('http://127.0.0.1:8787/aviation.html?country='+locale)
-   for i in range(8):
+   for i in [0,1,2,3,4,5,6,8,7]:
     page.locator('nav a').nth(i).click()
     page.wait_for_selector('nav a[aria-current][href="#'+str(i)+'"]')
     assert page.evaluate('document.body.scrollWidth<=innerWidth'),(i,width)

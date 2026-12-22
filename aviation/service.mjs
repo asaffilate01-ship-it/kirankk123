@@ -3,7 +3,12 @@ import { createServer } from "node:http";
 import { randomUUID, createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { courses, phases, sectors } from "../public/aviation/data.mjs";
+import {
+  courses,
+  phases,
+  sectors,
+  approvals,
+} from "../public/aviation/data.mjs";
 import { banks, labs } from "../public/aviation/practice.mjs";
 const roles = ["learner", "tutor", "employer", "coordinator", "reviewer"];
 const flow = {
@@ -144,6 +149,33 @@ CREATE INDEX IF NOT EXISTS by_tenant ON events(region,ref,seq);`);
         sector: b.sector,
         evidence: b.evidence,
         state: b.stage,
+      });
+      return;
+    }
+    if (b.action === "permit") {
+      check(valid(b.scope) && valid(b.evidence) && index(b.bodyId, approvals));
+      const territory = approvals[b.bodyId][4];
+      check(!territory || territory === region);
+      const ref = "permit-" + b.bodyId + "-" + b.scope,
+        old = latest.get(ref);
+      check(
+        (old?.seq ?? 0) === b.seq &&
+          (admin || (review && old?.state === "logged" && old.actor !== id)),
+      );
+      const due = admin ? b.due : old.due;
+      check(
+        typeof due === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(due) &&
+          new Date(due).toISOString().slice(0, 10) === due &&
+          due >= new Date().toISOString().slice(0, 10),
+      );
+      save(ref, {
+        scope: b.scope,
+        bodyId: b.bodyId,
+        due,
+        evidence: b.evidence,
+        sourceEvidence: admin ? b.evidence : old.evidence,
+        state: admin ? "logged" : "internally checked",
       });
       return;
     }

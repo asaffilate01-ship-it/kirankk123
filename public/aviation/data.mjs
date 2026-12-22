@@ -265,3 +265,76 @@ export const phases = [
   "Consent, employer feedback and outcomes",
   "Pilot evaluation and independent QA",
 ];
+export const approvals = [
+  [
+    "NCFE",
+    "First choice • L2 and L3",
+    "Confirm centre, assessor and IQA approval for the named aviation pathways, registration dates, site and country. Ask the international team about regulated delivery outside England.",
+    "https://www.ncfe.org.uk/customer-and-learner-support/become-an-approved-centre/",
+  ],
+  [
+    "OTHM",
+    "First choice • L4 to L7",
+    "Request Airline, Airport and Aviation Management at L4 and L5. Apply separately for Logistics and Supply Chain Management at L6 and L7. Confirm assessment, entry criteria and programme approval.",
+    "https://othm.org.uk/become-centre",
+  ],
+  [
+    "IATA",
+    "Official professional courses",
+    "Ask for ATC approval or written partner scope for selected subjects, instructors, sites, learning materials, registration and exam arrangements. Independent practice grants no IATA status.",
+    "https://www.iata.org/en/services/certification/training-development/authorized-training-center/",
+  ],
+  [
+    "Highfield",
+    "Optional • ancillary skills",
+    "Consider approved food safety and customer service awards for airport catering and hospitality. Confirm the specific product, local centre and trainer scope.",
+    "https://www.highfieldqualifications.com/become-an-approved-highfield-qualifications-centre",
+  ],
+  [
+    "Pearson",
+    "Alternative • BTEC",
+    "Check vocational centre and qualification approval, UK versus International specifications, territory and last registration dates before developing an alternative pathway.",
+    "https://qualifications.pearson.com/en/support/support-topics/centre-administration/becoming-a-centre.html",
+  ],
+  [
+    "Qualifi",
+    "Alternative • management",
+    "Compare current awards, evidence requirements and country permissions with existing OTHM provision before taking on another awarding body.",
+    "https://qualifi.net/become-an-approved-centre/",
+  ],
+  [
+    "City & Guilds",
+    "Check replacement first",
+    "The Level 3 ground operations diploma 4877-03 closed for registration in December 2023. Request current alternatives and workplace assessment requirements.",
+    "https://www.cityandguilds.com/qualifications-and-apprenticeships/travel-tourism-and-aviation/airport-and-airline-services/4877-aviation-operations-on-the-ground",
+  ],
+  [
+    "UK funding",
+    "England • provider agreements",
+    "Check funded partner contract, qualification and learner eligibility separately. Check APAR for apprenticeship delivery.",
+    "https://apply.apprenticeships.education.gov.uk/",
+    "UK",
+  ],
+  [
+    "AZAV",
+    "Germany • training vouchers",
+    "Use an accredited certification body to assess provider and measure. Confirm learner voucher eligibility with the relevant employment service.",
+    "https://www.arbeitsagentur.de/institutionen/bildungstraeger/akkreditierung-zulassung",
+    "DE",
+  ],
+  [
+    "IHK",
+    "Germany • vocational training",
+    "Confirm suitability of training company, recognised occupation, trainer and chamber registration with the competent chamber.",
+    "https://www.ihk.de/",
+    "DE",
+  ],
+  [
+    "PSDA",
+    "Punjab • vocational registration",
+    "Confirm Jhelum site and programme registration, premises and inspection requirements. Request PCAA approval separately for regulated dispatch training.",
+    "https://icid.punjab.gov.pk/skills-development",
+    "PK",
+  ],
+  ...dispatch.map(([n, d, u]) => [n, "Separate dispatch route", d, u]),
+];

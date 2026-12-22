@@ -43,6 +43,19 @@ test("case boundaries, consent, mandatory checks, double action, QA and withdraw
     return (await r.json()).rows;
   }
   await call(99, "read", {}, 401);
+  const permit = {
+    bodyId: 7,
+    scope: "LTN_01",
+    seq: 0,
+    evidence: "ref08",
+    due: "2099-01-01",
+  };
+  await call(6, "permit", permit, 403);
+  await call(4, "permit", { ...permit, due: "2000-01-01" }, 403);
+  await call(4, "permit", permit);
+  await call(5, "permit", { ...permit, seq: (await call(5))[0].seq });
+  assert.equal((await call(4))[0].state, "internally checked");
+
   const request = { course: 2, sector: 1 };
   await call(0, "apply", request);
   await call(0, "apply", request, 403);

@@ -13,7 +13,7 @@ Inject ACADEMY_DB (absolute private SQLite path), PORT (default 8787), and ACADE
 
 ## Journeys
 
-Country parameter UK, DE or PK chooses guidance only. The authenticated region always controls data. Hash 0 catalogue, 1 funding, 2 independent diagnostics, 3 simulated cases, 4 dispatch pathways, 5 placement brief, 6 travel systems, 7 pilot workspace. Public data and practice stay on the device unless a learner explicitly attaches a self-reported score. Leaving the workspace clears the active account. No exam result is an official mark.
+Country parameter UK, DE or PK chooses guidance only. The authenticated region always controls data. Hash 0 catalogue, 1 funding, 2 independent diagnostics, 3 simulated cases, 4 dispatch pathways, 5 placement brief, 6 travel systems, 7 pilot workspace, 8 provider approvals. Public data and practice stay on the device unless a learner explicitly attaches a self-reported score. Leaving the workspace clears the active account. No exam result is an official mark.
 
 Coordinator screens a request, assigns a tutor and employer and references held evidence. Tutor verifies preparation. Coordinator offers a placement. Learner sees employer code and consents before an employer can see minimal placement data. Employer accepts. Coordinator verifies age, safeguarding, insurance, pay, access and supervision. Employer records supervision. Tutor requests revision or records competence. Independent reviewer checks, employer gives an outcome, coordinator closes. Withdrawal removes employer access. Gate evidence references must point to controlled external records. Checked gates never automatically publish or enrol.
 
