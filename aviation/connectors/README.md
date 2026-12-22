@@ -3,12 +3,12 @@
 
 ## What can be reviewed now
 
-This package implements five partner adapters and an Academy receiver with a versioned catalogue, HTTP request handlers, independent SQLite journals, a signing and verification layer, a tutor decision workflow and an explicit delivery worker. No route is mounted, account provisioned, scheduled job enabled or hosted migration included. The only network test binds a temporary server to 127.0.0.1. The demo uses in-process Fetch requests and fresh keys.
+This package implements five partner adapters and an Academy receiver with a versioned catalogue, HTTP request handlers, independent SQLite journals, a signing and verification layer, a tutor decision workflow and an explicit delivery worker. The public website serves course descriptors. Private exchange requires a separately mounted runtime.mjs gateway and institution-owned policy adapters. Network tests bind temporary loopback servers. The separate classroom migration manages internal practice only. The demo uses in-process Fetch requests and fresh keys.
 
 Run from the directory containing aviation, with Node 24. No installation, keys, network access or paid services are needed.
 
 ```sh
-node --test aviation/connectors/connector.test.mjs
+node --test aviation/connectors/*.test.mjs
 node aviation/connectors/demo.mjs
 ```
 

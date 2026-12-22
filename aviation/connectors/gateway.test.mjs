@@ -51,3 +51,34 @@ for(const school of Object.keys(homes)){
 test('peer transport refuses plain HTTP and paths',()=>{
  for(const u of ['http://localhost','https://example.org/redirect'])assert.throws(()=>pinnedTransport(u,randomUUID()))
 })
+
+import {classroomEvidence} from './classwork.mjs'
+import {variant} from '../../public/aviation/cases.mjs'
+import {send} from './fixture.mjs'
+test('classroom handover becomes a signed summary only after mapped review',async t=>{
+ const x=fixture(t),p={...x.p,...x.ac}
+ await x.start()
+ const assignment={id:randomUUID(),tenant:p.academyTenant,region:p.region,learner:p.learnerUid,tutor:p.tutorUid,course:8,created_by:randomUUID()}
+ const map={assignment:p.assignmentRef,classId:assignment.id,submissionRevision:3,exerciseOnly:true,attempt:randomUUID(),observation:randomUUID()}
+ const history=[
+  ['assigned',assignment.created_by,{}],
+  ['accepted',assignment.learner,{purpose:'institutional-practice-only'}],
+  ['submitted',assignment.learner,{value:20,choice:variant(8,0).correct,note:'Private local fictional handover'}],
+  ['reviewed',assignment.tutor,{marks:[1,2,2,2],feedback:'Tutor private note',purpose:'formative-only'}]
+ ].map(([status,actor,payload],i)=>({assignment:assignment.id,revision:i+1,status,actor,payload}))
+ const build=()=>classroomEvidence(p,assignment,history,map)
+ assert.throws(()=>classroomEvidence(p,assignment,history.slice(0,3),map))
+ assert.throws(()=>classroomEvidence(p,{...assignment,tenant:randomUUID()},history,map))
+ const trusted=build()
+ x.hub.evidence=trusted.evidence
+ x.hub.observed=trusted.observed
+ x.to.submit('learner',map.attempt)
+ assert.throws(()=>x.to.review('tutor',map.attempt,{...trusted.decision,marks:[2,2,2,2]}))
+ x.to.review('tutor',map.attempt,trusted.decision)
+ await send(x.to,x.from)
+ const results=x.from.receiptList('learner')
+ assert.equal(results[0].data.score,7)
+ assert.doesNotMatch(JSON.stringify(results),/private|handover/i)
+ history.push({assignment:assignment.id,revision:5,status:'withdrawn',actor:assignment.learner})
+ assert.throws(build)
+})
