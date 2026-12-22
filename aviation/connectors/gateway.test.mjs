@@ -82,3 +82,35 @@ test('classroom handover becomes a signed summary only after mapped review',asyn
  history.push({assignment:assignment.id,revision:5,status:'withdrawn',actor:assignment.learner})
  assert.throws(build)
 })
+
+import {authenticatedChannel,enrolment,verifyLocal} from './identity.mjs'
+import {createNode} from './connector.mjs'
+test('local identity is bound to the configured issuer, mapped subject, role and institution',async t=>{
+ const x=fixture(t,'skillfinch')
+ const row=x.host.enrolment
+ const pair={...x.p,local:{institution:row.organisation_id,learner:row.user_id,programme:row.course_id,enrolment:row.id}}
+ const actor={...x.host.sessions.learner,enabled:true,authUid:randomUUID()}
+ const issuer='https://school.example/auth/v1'
+ const claims={iss:issuer,aud:'authenticated',role:'authenticated',sub:actor.authUid,
+   is_anonymous:false,exp:Math.max(1800000000,Math.floor(Date.now()/1000))+3600,aal:'aal1'}
+ const query={select(){return this},eq(key,value){assert.equal(row[key],value);return this},maybeSingle:async()=>({data:row})}
+ const client={auth:{getClaims:async()=>({data:{claims}}),getUser:async()=>({data:{user:{id:actor.authUid}}})},
+   from(name){assert.equal(name,'enrollments');return query}}
+ const params={client,issuer,token:'local',pair,actor}
+ assert.equal((await verifyLocal(params)).uid,row.user_id)
+ await assert.rejects(verifyLocal({...params,issuer:'https://different.example/auth/v1'}))
+ await assert.rejects(verifyLocal({...params,actor:{...actor,role:'tutor'}}))
+ await assert.rejects(verifyLocal({...params,actor:{...actor,tenant:randomUUID()}}))
+ row.completed_at=null
+ assert.equal(await enrolment(client,pair),row)
+ const node=createNode('skillfinch',':memory:',x.clock)
+ t.after(()=>node.close())
+ const channel=authenticatedChannel({node,pair,policy:()=>x.host,issuer,actorFor:()=>actor,clientFor:()=>client,post:async()=>{throw Error()}})
+ const url=await listen(t,gateway([channel]))
+ claims.is_anonymous=true
+ assert.equal((await call(url,pair.assignmentRef,'link')).status,403)
+ claims.is_anonymous=false
+ assert.equal((await call(url,pair.assignmentRef,'link')).status,200)
+ row.completed_at='done'
+ await assert.rejects(enrolment(client,pair))
+})

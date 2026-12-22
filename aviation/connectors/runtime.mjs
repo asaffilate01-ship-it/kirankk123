@@ -13,14 +13,15 @@ export function pinnedTransport(url,assignment){
 }
 export function gateway(channels){
  const routes=new Map(),running=new Set(),retry=new Map()
- for(const {assignment,connection,post} of channels){
+ for(const {assignment,connection,post,authorize} of channels){
   must(uuid(assignment)&&!routes.has(assignment)&&typeof post==='function')
-  routes.set(assignment,{run:handler(connection),connection,post})
+  routes.set(assignment,{run:handler(connection),connection,post,authorize})
  }
  async function request(req){
   const pair=routes.get(req.headers.get('x-academy-assignment'))
   if(!pair||req.headers.has('cookie'))return new Response(null,{status:403,headers:{'cache-control':'no-store'}})
-  return pair.run(req)
+  if(!pair.authorize||new URL(req.url).pathname===prefix+'events')return pair.run(req)
+  try{return await pair.authorize(req,pair.run)}catch{return new Response(null,{status:403,headers:{'cache-control':'no-store'}})}
  }
  async function flush(id){
   must(routes.has(id))
