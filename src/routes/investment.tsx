@@ -1,3 +1,4 @@
+import { InvestorWorkspace } from "@/components/investor-workspace";
 import { AssumptionsPanel } from "@/components/dashboard/AssumptionsPanel";
 import { BalanceSheetPanel } from "@/components/dashboard/BalanceSheetPanel";
 import { BrandsPanel } from "@/components/dashboard/BrandsPanel";
@@ -89,6 +90,7 @@ function Index() {
     <div className="min-h-[100dvh] bg-background text-foreground">
       <WorkspaceHeader area="investor" title={t("Investor dashboard")} onLock={handleLock} />
       <main id="workspace-main" tabIndex={-1} className="pb-tabbar mx-auto max-w-7xl px-4 py-4 sm:py-6 md:pb-6">
+        <InvestorWorkspace role="investor" />
         <div className="workspace-intro"><div><span>{t("Investor dashboard")}</span><h1>{t("Live financial model")}</h1><p>{TARGET_BRAND_COUNT} {t("brands")} · {t("36-month forecast")} · {t("All figures € · assumptions editable")}</p></div></div>
         <Tabs value={tab} onValueChange={setTab} className="space-y-4 sm:space-y-6">
           <TabsList className="hidden flex-wrap md:flex">
