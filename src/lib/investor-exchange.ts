@@ -3,6 +3,7 @@ export const maxSize = 100000;
 // Release fingerprints only. The private documents never enter the source tree.
 const releases = {
   investor: [
+    "29cb15d8dd25548a7bdfaa41fa42c24b7bf11f6092f030a489c9b7bce22ab176",
     "12f015c1f46c6fb8a5e61e2a1a4a030d10444c2068782768fdd63cf244ba84ca",
     "ae3e18261617d3864de1f8bf3e968e0fc3f26b07285b091319b1033ba6cd4846",
   ],
