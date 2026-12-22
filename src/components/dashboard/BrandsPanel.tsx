@@ -1,3 +1,4 @@
+import { divisionOf, divisions } from "@/lib/divisions";
 import { useMemo, useState } from "react";
 import { t, useLang } from "@/lib/i18n";
 import { Link } from "@tanstack/react-router";
@@ -42,6 +43,7 @@ export function BrandsPanel() {
 
   const [countries, setCountries] = useState<CountryId[]>([]);
   const [sectors, setSectors] = useState<SectorId[]>([]);
+  const [division, setDivision] = useState("");
   const [query, setQuery] = useState("");
 
   const cCounts = useMemo(() => countryCounts(), []);
@@ -50,14 +52,15 @@ export function BrandsPanel() {
   const toggle = <T,>(list: T[], v: T, set: (x: T[]) => void) =>
     set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
-  const filtering = countries.length > 0 || sectors.length > 0 || query.trim().length > 0;
+  const filtering = !!division || countries.length > 0 || sectors.length > 0 || query.trim().length > 0;
   const q = query.trim().toLowerCase();
   const filtered = BRANDS.filter(
     (b) =>
+      (!division || divisionOf(b.id)===division) &&
       (countries.length === 0 || countries.includes(countryOf(b))) &&
       (sectors.length === 0 || sectors.includes(sectorOf(b))) &&
       (q === "" ||
-        b.name.toLowerCase().includes(q) ||
+        b.name.toLowerCase().includes(q) || divisionOf(b.id).toLowerCase().includes(q) ||
         b.tagline.toLowerCase().includes(q) ||
         brandPlainLanguage(b, lang).toLowerCase().includes(q)),
   );
@@ -83,7 +86,7 @@ export function BrandsPanel() {
               <Badge variant="secondary" className="text-[11px]">
                 {t(countryLabel(countryOf(b)))}
               </Badge>
-              <Badge variant="outline" className="text-[11px]">{t(sectorLabel(sectorOf(b)))}</Badge>
+              <Badge variant="outline" className="text-[11px]">{t(sectorLabel(sectorOf(b)))}</Badge><Badge>{divisionOf(b.id)}</Badge>
               <Badge variant="outline" className="text-[11px]">
                 {t(
                   b.payerModel?.side === "consumer"
@@ -175,6 +178,7 @@ export function BrandsPanel() {
           </SelectContent>
         </Select>
 
+        <div className="min-w-48"><select aria-label={lang==="de"?"Geschäftsbereich":"Division"} className="h-10 w-full rounded-md border bg-background px-2 text-sm" value={division} onChange={e=>setDivision(e.target.value)}><option value="">{lang==="de"?"Alle Geschäftsbereiche":"All divisions"}</option>{divisions.map(d=><option key={d}>{d}</option>)}</select></div>
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -192,7 +196,7 @@ export function BrandsPanel() {
               size="sm"
               onClick={() => {
                 setCountries([]);
-                setSectors([]);
+                setSectors([]);setDivision("");
                 setQuery("");
               }}
             >

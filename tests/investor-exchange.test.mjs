@@ -48,3 +48,27 @@ test("exchange catalogue uses unique canonical names", async () => {
   assert.equal(names.kinderstarsuk, "Kindelo UK");
   assert.equal(names.nimah, "Ni’mah");
 });
+
+import { divisions, members, divisionOf, conflicts } from "../src/lib/divisions.ts";
+
+test("every exchange brand belongs to one primary division", async () => {
+  const names = JSON.parse(
+    await readFile(new URL("../src/lib/selection-names.json", import.meta.url), "utf8"),
+  );
+  assert.equal(divisions.length, 14);
+  assert.deepEqual(Object.values(members).flat().sort(), Object.keys(names).sort());
+  for (const id of ["skillfinch", "stemcoach", "lessonahead", "traindirekt", "unipathway"])
+    assert.equal(divisionOf(id), "iTech Education");
+  for (const id of ["zivvo", "zivvouk", "fleetsora", "motoresq", "autohashi"])
+    assert.equal(divisionOf(id), "iTech Automotive");
+  for (const id of ["haccora", "haccora-uk"]) assert.equal(divisionOf(id), "iTech Compliance");
+  for (const id of ["kinderstars", "kinderstarsuk", "amityos"])
+    assert.equal(divisionOf(id), "iTech Care");
+});
+
+test("prevent selecting the same business twice via a division", () => {
+  const catalogue = [{ title: "Sample", division: "iTech Education" }];
+  assert.equal(conflicts(["iTech Education", "Sample"], catalogue), true);
+  assert.equal(conflicts(["Sample", "iTech Education"], catalogue), true);
+  assert.equal(conflicts(["iTech Care", "Sample"], catalogue), false);
+});

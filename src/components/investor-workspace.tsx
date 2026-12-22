@@ -1,3 +1,4 @@
+import { divisionOf, divisions, conflicts } from "@/lib/divisions";
 import { useState, useRef } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ClipboardList, FolderOpen } from "lucide-react";
@@ -24,25 +25,37 @@ const currency = new Intl.NumberFormat("en-GB", {
 const field = "min-w-0 w-full rounded-lg border bg-background px-3 py-2 text-base";
 const catalogue = BRANDS.flatMap((b) => {
   const title = names[b.id as keyof typeof names];
-  return title ? [{ title, region: b.region ?? "DE", summary: b.tagline }] : [];
+  return title
+    ? [{ title, division: divisionOf(b.id), region: b.region ?? "DE", summary: b.tagline }]
+    : [];
 });
 function Picker() {
   const [chosen, choose] = useState(new Map<string, string>());
   const [review, setReview] = useState(false);
   const [query, search] = useState("");
+  const [division, setDivision] = useState("");
+  const [warning, setWarning] = useState("");
   const [region, setRegion] = useState("");
   const [name, setName] = useState("");
   const [notes, setNotes] = useState("");
   const [route, setRoute] = useState(structures[0]);
   const filtered = catalogue.filter(
     (b) =>
+      (!division || b.division === division) &&
       (!region || b.region === region) &&
-      [b.title, b.summary].join(" ").toLowerCase().includes(query.trim().toLowerCase()),
+      [b.title, b.division, b.summary].join(" ").toLowerCase().includes(query.trim().toLowerCase()),
   );
   function change(title: string, amount?: string) {
     const next = new Map(chosen);
     if (amount === undefined) next.delete(title);
     else next.set(title, amount);
+    if (conflicts([...next.keys()], catalogue)) {
+      setWarning(
+        "Choose either a whole division or its brands. Remove the overlapping choice first.",
+      );
+      return;
+    }
+    setWarning("");
     choose(next);
     if (!next.size) setReview(false);
   }
@@ -74,6 +87,11 @@ function Picker() {
           {review ? "Back to brands" : "Review selection"}
         </Button>
       </div>
+      {warning && (
+        <p role="alert" className="py-1 text-sm text-destructive">
+          {warning}
+        </p>
+      )}
       {review ? (
         <div className="min-h-0 space-y-4 overflow-y-auto py-4">
           <p>Use whole euros without separators. Leave an amount blank to request information.</p>
@@ -134,6 +152,39 @@ function Picker() {
         </div>
       ) : (
         <>
+          <div className="flex flex-wrap items-center gap-2 pt-2">
+            <select
+              aria-label="Division"
+              className={field + " flex-1 min-w-44"}
+              value={division}
+              onChange={(e) => {
+                setDivision(e.target.value);
+                setRegion("");
+                search("");
+                setWarning("");
+              }}
+            >
+              <option value="">All divisions</option>
+              {divisions.map((d) => (
+                <option key={d}>{d}</option>
+              ))}
+            </select>
+            {division && (
+              <Button
+                variant="outline"
+                aria-pressed={chosen.has(division)}
+                onClick={() => change(division, chosen.has(division) ? undefined : "")}
+              >
+                {chosen.has(division) ? "Remove division" : "Select whole division"}
+              </Button>
+            )}
+          </div>
+          {division && (
+            <p className="text-xs text-muted-foreground">
+              Division scope is agreed separately, regardless of search or market filters. A
+              division does not establish ownership.
+            </p>
+          )}
           <div className="flex gap-2 py-3">
             <input
               className={field}
@@ -157,9 +208,11 @@ function Picker() {
           </div>
           <div className="min-h-0 overflow-y-auto">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {filtered.map(({ title, summary, region }) => (
+              {filtered.map(({ title, summary, region, division }) => (
                 <article key={title} className="flex flex-col gap-2 rounded-xl border p-4">
-                  <small>{region}</small>
+                  <small>
+                    {division} · {region}
+                  </small>
                   <h3 className="text-lg font-semibold">{title}</h3>
                   <p className="flex-1 text-sm text-muted-foreground">{summary}</p>
                   <Button
@@ -194,7 +247,7 @@ export function InvestorWorkspace({ role }: { role: Workspace }) {
     ? "Founder Desk"
     : de
       ? "Projekte auswählen (EN)"
-      : "Choose brands and amounts";
+      : "Choose divisions, brands and amounts";
   async function launch(file?: File) {
     setError("");
     setBusy(true);
@@ -232,8 +285,8 @@ export function InvestorWorkspace({ role }: { role: Workspace }) {
           <h2 className="text-lg font-semibold">{title}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {founder
-              ? "Open your private Founder Desk Plus HTML, then import a selection or enter a PDF response manually. Your file stays on this device."
-              : "Explore the site catalogue or open your full English selection file. Indicate amounts in euros and request a proposal. No commitments or guaranteed returns."}
+              ? "Open your private Division Founder Desk HTML for division offers or the previous Plus file for older requests, then import a selection or enter a PDF response manually. Your file stays on this device."
+              : "Choose a division or a brand. Open the latest full selector for the group model and extended catalogue. Indicate amounts in euros and request a proposal. No commitments or guaranteed returns."}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -249,7 +302,7 @@ export function InvestorWorkspace({ role }: { role: Workspace }) {
             onClick={() => source.current?.click()}
           >
             <FolderOpen />
-            {founder ? "Open Founder Desk Plus" : "Open full selector"}
+            {founder ? "Open Founder Desk" : "Open full selector"}
           </Button>
           <input
             type="file"

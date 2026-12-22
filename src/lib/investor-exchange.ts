@@ -2,13 +2,20 @@ export type Workspace = "investor" | "founder";
 export const maxSize = 100000;
 // Release fingerprints only. The private documents never enter the source tree.
 const releases = {
-  investor: "12f015c1f46c6fb8a5e61e2a1a4a030d10444c2068782768fdd63cf244ba84ca",
-  founder: "94d6ab1af2ba5fe7f030ffa3f2358905b42cc680c0c2b78ef70bbaf7d26e9372",
+  investor: [
+    "29cb15d8dd25548a7bdfaa41fa42c24b7bf11f6092f030a489c9b7bce22ab176",
+    "12f015c1f46c6fb8a5e61e2a1a4a030d10444c2068782768fdd63cf244ba84ca",
+    "ae3e18261617d3864de1f8bf3e968e0fc3f26b07285b091319b1033ba6cd4846",
+  ],
+  founder: [
+    "94d6ab1af2ba5fe7f030ffa3f2358905b42cc680c0c2b78ef70bbaf7d26e9372",
+    "e8610ab16ef20ec4be6239937924e3d5095ba03a9fc0d3b4295e885e96485a3e",
+  ],
 };
 export async function checkedDocument(role: Workspace, bytes: Uint8Array<ArrayBuffer>) {
   if (!bytes.length || bytes.length > maxSize) throw new Error("Invalid document size");
   const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-  if (Array.from(hash, (b) => b.toString(16).padStart(2, "0")).join("") !== releases[role])
+  if (!releases[role].includes(Array.from(hash, (b) => b.toString(16).padStart(2, "0")).join("")))
     throw new Error("Unrecognised release");
   const csp =
     "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'";
