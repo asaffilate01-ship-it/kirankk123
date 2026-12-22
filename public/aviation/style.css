@@ -199,3 +199,9 @@ textarea {
   }
 }
 .unit{margin-block:16px}.unit details{width:100%}button:disabled{opacity:.55;cursor:default}progress{accent-color:#116d62}#answered{width:100%;margin-top:16px}#start{margin-bottom:24px}#prog{max-width:100%}fieldset legend{max-width:100%;overflow-wrap:anywhere}@media print{.unit{break-inside:avoid}.unit details{display:block}.unit label{display:none}}
+.labnav{justify-content:flex-start;gap:16px;margin:0 0 22px}.labnav a{padding:10px 0}
+#bench article>*{max-width:100%}#bench form,#update,#bench label,#bench select,#bench fieldset{width:100%;min-width:0}
+#bench label{display:block;margin-block:12px}#bench #decision fieldset label{padding:12px;background:#edf6f6;border-radius:10px;cursor:pointer}
+#bench textarea,#bench select{display:block;margin-block:8px}#bench blockquote{margin:10px 0;padding:15px;border-left:4px solid #167568;background:#eff7f7;white-space:pre-wrap}
+#deskActions{justify-content:flex-start}#bench button{min-height:44px}#bench h2{margin-top:14px}
+@media print{.labnav,#plan textarea,#plan .row{display:none}}

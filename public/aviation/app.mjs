@@ -1,4 +1,5 @@
 import {connection,signIn,signOut,call} from "./cloud.mjs";
+import {lab} from "./lab.mjs";
 import {library,clearStudy} from "./study.mjs";
 import {
   countries,
@@ -23,7 +24,7 @@ const tabs = [
   "Work experience",
   "Travel systems",
   "Workspace",
-  "Approvals","Study & exams",
+  "Approvals","Study & exams","Practice labs",
 ];
 const options = (items) =>
   items.map((x, i) => '<option value="' + i + '">' + x + "</option>").join("");
@@ -122,7 +123,7 @@ function catalogue() {
             workshops[i][3] +
             "</details></details><p>" +
             route,
-          '<a href="#9/'+i+'">Study and mock exam →</a><a href="#' + next + '">' + tabs[next] + " →</a>",
+          '<a href="#10/'+i+'">Open practice lab →</a><a href="#9/'+i+'">Study and mock exam →</a><a href="#' + next + '">' + tabs[next] + " →</a>",
         ),
       ];
     });
@@ -841,7 +842,8 @@ function render() {
   clearStudy();
   attempt++;
   clearInterval(timer);
-  const n = /^#[0-9](?:\/\d{1,2})?$/.test(location.hash) ? Number(location.hash[1]) : 0;
+  const match = /^#([0-9]|10)(?:\/(?:\d{1,2}|desk|plan|review))?$/.exec(location.hash);
+  const n = match ? Number(match[1]) : 0;
   if (n !== 7 && session) {void signOut(session);session=null;}
   $("intro").textContent =
     countries[region][1] +
@@ -871,6 +873,7 @@ function render() {
     workspace,
     approvalView,
     ()=>library(main,region,x=>{active=x}),
+    ()=>{active=null;lab(main)},
   ][n]();
   window.scrollTo(0, 0);
 }

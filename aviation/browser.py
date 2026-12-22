@@ -55,6 +55,27 @@ try:
    page.wait_for_selector('#review')
    assert page.locator('.unit').count()==100
    assert page.evaluate('document.body.scrollWidth<=innerWidth')
+   page.goto('http://127.0.0.1:8787/aviation.html?country='+locale+'#10/8')
+   page.fill('#calc input','20')
+   page.click('#calc button')
+   page.locator('#decision input').first.check()
+   page.fill('#decision textarea','<b>Fictional handover</b> to the desk by noon.')
+   with page.expect_download() as result:
+    page.click('#decision button')
+    page.click('#record')
+   page.click('a[href="#10/review"] >> nth=0')
+   page.set_input_files('#bench input',result.value.path())
+   page.wait_for_selector('#preview blockquote')
+   assert page.locator('#preview blockquote b').count()==0
+   assert page.evaluate('document.body.scrollWidth<=innerWidth')
+   page.click('a[href="#10/desk"]')
+   for text in ['Hold seats','Attempt payment','Check settlement','Issue ticket','Check in','Read delay notice','Refer to transfers','Confirm handover']:
+    page.get_by_role("button",name=text,exact=True).click()
+   assert 'CLOSED' in page.inner_text('#deskStage')
+   page.click('a[href="#10/plan"]')
+   page.select_option('#planCourse','23')
+   assert page.inner_text('#objective')
+   assert page.evaluate('document.body.scrollWidth<=innerWidth')
   assert not errors,errors
   print('Passed all tabs, 3 regions, 3 viewport widths and learner API')
 finally:p.terminate()
