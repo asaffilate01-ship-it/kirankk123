@@ -5,7 +5,7 @@ export async function connection(){
    const r=await fetch('/aviation-config',{cache:'no-store',redirect:'error'})
    if(!r.ok)throw Error('Unavailable')
    const {url,key}=await r.json()
-   if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url)||!key)throw Error('Unavailable')
+   if(!/^https:\/\/[a-z0-9-]+\.(supabase\.co|lovable\.cloud)\/?$/.test(url)||!key)throw Error('Unavailable')
    config={url:url.replace(/\/$/,''),key}
  }
  return config
