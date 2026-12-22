@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {reply,callTutor} from './tutor.mjs'
-import {totals} from '../public/aviation/dispatch-log.mjs'
-import {national,shared} from '../public/aviation/routes.mjs'
-import {lessons} from '../public/aviation/lessons.mjs'
+import {totals} from '../retired-training/aviation/dispatch-log.mjs'
+import {national,shared} from '../retired-training/aviation/routes.mjs'
+import {lessons} from '../retired-training/aviation/lessons.mjs'
 test('country mappings and all public lesson references resolve',()=>{
  for(const country of ['UK','PK','DE']){
   for(const [,,id] of [...national[country],...shared])assert.ok(lessons[id])

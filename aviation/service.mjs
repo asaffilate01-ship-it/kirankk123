@@ -8,8 +8,8 @@ import {
   phases,
   sectors,
   approvals,
-} from "../public/aviation/data.mjs";
-import { banks, labs } from "../public/aviation/practice.mjs";
+} from "../retired-training/aviation/data.mjs";
+import { banks, labs } from "../retired-training/aviation/practice.mjs";
 const roles = ["learner", "tutor", "employer", "coordinator", "reviewer"];
 const flow = {
   requested: ["coordinator", "screened"],
@@ -302,7 +302,7 @@ CREATE INDEX IF NOT EXISTS by_tenant ON events(region,ref,seq);`);
           "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
         "Referrer-Policy": "no-referrer",
       });
-      return res.end(readFileSync(new URL("../public" + url, import.meta.url)));
+      return res.end(readFileSync(new URL("../retired-training" + url, import.meta.url)));
     }
     if (
       req.method !== "POST" ||

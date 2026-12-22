@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {exam,format,mark} from '../public/aviation/mock.mjs'
-import {lessons} from '../public/aviation/lessons.mjs'
-import {courses} from '../public/aviation/data.mjs'
+import {exam,format,mark} from '../retired-training/aviation/mock.mjs'
+import {lessons} from '../retired-training/aviation/lessons.mjs'
+import {courses} from '../retired-training/aviation/data.mjs'
 test('29 routes have complete teaching examples, unique mock prompts and valid answer keys',()=>{
  assert.equal(lessons.length,courses.length)
  assert.equal(lessons.flat().length,180)

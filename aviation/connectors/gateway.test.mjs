@@ -53,7 +53,7 @@ test('peer transport refuses plain HTTP and paths',()=>{
 })
 
 import {classroomEvidence} from './classwork.mjs'
-import {variant} from '../../public/aviation/cases.mjs'
+import {variant} from '../../retired-training/aviation/cases.mjs'
 import {send} from './fixture.mjs'
 test('classroom handover becomes a signed summary only after mapped review',async t=>{
  const x=fixture(t),p={...x.p,...x.ac}

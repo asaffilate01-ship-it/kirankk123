@@ -1,5 +1,3 @@
-import courseCatalogue from "../aviation/connectors/catalogue.json";
-import { academyConfig } from "./lib/academy-config";
 import "./lib/error-capture";
 import { protectWorkspaceResponse } from "./lib/private-response";
 
@@ -50,15 +48,11 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
-      if (new URL(request.url).pathname === "/aviation-config") return academyConfig(env);
-      if (new URL(request.url).pathname === "/api/aviation/v1/catalogue") {
-        if (request.method !== "GET") return new Response(null, { status: 405, headers: { Allow: "GET" } });
-        // Only public course descriptors. No cookies, user parameters or workspace queries.
-        return Response.json(courseCatalogue, { headers: {
-          "Access-Control-Allow-Origin": "*",
-          "Cache-Control": "public, max-age=300",
-          "X-Content-Type-Options": "nosniff",
-        } });
+      const path = new URL(request.url).pathname;
+      if (/^\/(?:api\/aviation|aviation(?:-config|\.html)?)(?:\/|$)/i.test(path)) {
+        return new Response("This training service has moved to your own school.", {
+          status: 410, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
+        });
       }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);

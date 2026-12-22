@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {cases,variant} from '../public/aviation/cases.mjs'
-import {grade,moveDesk,parseEvidence} from '../public/aviation/lab.mjs'
+import {cases,variant} from '../retired-training/aviation/cases.mjs'
+import {grade,moveDesk,parseEvidence} from '../retired-training/aviation/lab.mjs'
 import catalogue from './connectors/catalogue.json' with {type:'json'}
 import './connectors/check-catalogue.mjs'
 import './connectors/connector.test.mjs'
@@ -24,7 +24,7 @@ test('unknown settlement prevents duplicate charging and premature ticketing',()
  assert.equal(moveDesk('cancelled','issue'),null)
  assert.equal('reserve timeout reconcile issue accept delay transfer ack'.split(' ').reduce(moveDesk,'quoted'),'closed')
 })
-import {models,calculate} from '../public/aviation/workbench.mjs'
+import {models,calculate} from '../retired-training/aviation/workbench.mjs'
 test('every course has exactly one editable model, with checked boundary cases',()=>{
  assert.deepEqual(models.flatMap(m=>m.courses).sort((a,b)=>a-b),cases.map((_,i)=>i))
  for(const m of models){
