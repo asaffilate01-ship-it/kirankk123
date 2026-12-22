@@ -1,3 +1,4 @@
+import {groundLab} from './ground.mjs'
 import {courses} from './data.mjs'
 import {lessons} from './lessons.mjs'
 import {workshops} from './practice.mjs'
@@ -19,7 +20,7 @@ export function library(main,region,report){
    '<p>Read each principle, cover the model response, and write down your own decision and reason. Use only fictional details.</p><div class="row"><label>Topics reviewed <progress id="prog" value="0" max="'+topics.length+'"></progress></label><button id="print">Print workbook</button></div>'+
    topics.map(([name,rule,task,action],i)=>'<article class="unit"><small>Lesson '+(i+1)+'</small><h3>'+name+'</h3><p>'+rule+'</p><p><b>Try it</b> · '+task+'</p><details><summary>Worked response</summary><p>'+action+'</p><p>'+rule+'</p></details><label><input type="checkbox"> I can explain this decision</label></article>').join('')+
    '<article class="unit"><h3>Practical assessment</h3><p>'+work[1]+'</p><p>'+work[2]+'</p><details><summary>Teaching and marking guide</summary><p>Brief the class for five minutes. Give pairs 15 minutes to work through the case and swap roles. Allow ten minutes for feedback. Each learner should submit an individual decision log.</p><p>'+work[3]+'</p><p>Score each area from 0 (absent) to 2 (independent and supported) for accuracy, use of evidence, communication and escalation. Ask for a repeat where any criterion is missing. This internal rubric carries no awarding-body credit.</p></details></article>'+
-   '<h3>Timed mock exam</h3><p>'+plan.count+' questions • '+plan.minutes+' minutes • '+plan.book+' book practice. '+(isIata(id)?'The format follows the listed IATA duration and length. Independent questions revisit the same topics in different formats.':'Short internal progress test.')+' Your answers stay in this tab. Leaving this page ends the attempt. You can review all answers after submission.</p><button id="start">Begin timed mock</button>'
+   '<h3>Timed mock exam</h3><p>'+plan.count+' questions • '+plan.minutes+' minutes • '+plan.book+' book practice. '+(isIata(id)?'The format follows the listed IATA duration and length. Independent questions revisit the same topics in different formats.':'Short internal progress test.')+' Your answers stay in this tab. Leaving this page ends the attempt. You can review all answers after submission.</p><button id="start">Begin timed mock</button>' + ([0,8].includes(id)?groundLab():'')
   main.querySelectorAll('input').forEach(x=>x.onchange=()=>{$('prog').value=main.querySelectorAll('input:checked').length})
   $('print').onclick=()=>window.print()
   $('start').onclick=run
