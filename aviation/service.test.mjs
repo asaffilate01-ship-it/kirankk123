@@ -119,14 +119,14 @@ test("case boundaries, consent, mandatory checks, double action, QA and withdraw
   await call(5, "gate", { seq, phase: 0, evidence: "QA01" });
   assert.equal((await call(4)).find((r) => r.phase === 0).state, "checked");
 });
-import { workshops, banks, labs } from "../public/aviation/practice.mjs";
+import { workshops, banks, labs } from "../retired-training/aviation/practice.mjs";
 import {
   courses,
   phases,
   partners,
   countries,
   sources,
-} from "../public/aviation/data.mjs";
+} from "../retired-training/aviation/data.mjs";
 test("no missing briefs or country sections", () => {
   assert.equal(workshops.length, courses.length);
   assert.equal(sources.length, banks.length);

@@ -2,7 +2,7 @@
 // Never pass browser JSON, uploaded coaching notes or self-declared identity here.
 import {course,uuid,requireThat as check} from './platforms.mjs'
 import {digest} from './protocol.mjs'
-import {parseEvidence} from '../../public/aviation/lab.mjs'
+import {parseEvidence} from '../../retired-training/aviation/lab.mjs'
 
 export function classroomEvidence(pair,assignment,history,map){
  const cid=course(pair.courseId)

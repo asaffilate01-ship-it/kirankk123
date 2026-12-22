@@ -1,9 +1,9 @@
 // Local stdio only. No learner records, network access, arbitrary prompts or write tools.
 import {createInterface} from 'node:readline'
 import {pathToFileURL} from 'node:url'
-import {courses} from '../public/aviation/data.mjs'
-import {lessons} from '../public/aviation/lessons.mjs'
-import {national,shared} from '../public/aviation/routes.mjs'
+import {courses} from '../retired-training/aviation/data.mjs'
+import {lessons} from '../retired-training/aviation/lessons.mjs'
+import {national,shared} from '../retired-training/aviation/routes.mjs'
 const tools=[
  ['list_routes','Get regional options and course identifiers for independent study.',{}],
  ['study_prompt','Retrieve a fictional exercise, principle and source for one lesson.',{course:{type:'integer',minimum:0,maximum:courses.length-1},topic:{type:'integer',minimum:0}}],

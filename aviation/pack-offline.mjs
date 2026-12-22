@@ -1,6 +1,6 @@
 // Generate a portable, local-only practice edition from the versioned course files.
 import {readFileSync,writeFileSync} from 'node:fs'
-const src=name=>readFileSync(new URL('../public/aviation/'+name,import.meta.url),'utf8')
+const src=name=>readFileSync(new URL('../retired-training/aviation/'+name,import.meta.url),'utf8')
 const bundle=['data','practice','lessons','ground','cases','mock','workbench','lab','study']
   .map(name=>src(name+'.mjs').replace(/^import .*$/gm,'').replace(/^export /gm,'')).join('\n')
   .replace('<a href="#7">Save with academy account</a>','<a href="#10">Return to labs</a>')
