@@ -199,3 +199,30 @@ textarea {
   }
 }
 .unit{margin-block:16px}.unit details{width:100%}button:disabled{opacity:.55;cursor:default}progress{accent-color:#116d62}#answered{width:100%;margin-top:16px}#start{margin-bottom:24px}#prog{max-width:100%}fieldset legend{max-width:100%;overflow-wrap:anywhere}@media print{.unit{break-inside:avoid}.unit details{display:block}.unit label{display:none}}
+.labnav{justify-content:flex-start;gap:16px;margin:0 0 22px}.labnav a{padding:10px 0}
+#bench article>*{max-width:100%}#bench form,#update,#bench label,#bench select,#bench fieldset{width:100%;min-width:0}
+#bench label{display:block;margin-block:12px}#bench #decision fieldset label{padding:12px;background:#edf6f6;border-radius:10px;cursor:pointer}
+#bench textarea,#bench select{display:block;margin-block:8px}#bench blockquote{margin:10px 0;padding:15px;border-left:4px solid #167568;background:#eff7f7;white-space:pre-wrap}
+#deskActions{justify-content:flex-start}#bench button{min-height:44px}#bench h2{margin-top:14px}
+@media print{.labnav,#plan textarea,#plan .row{display:none}}
+#classroom{padding-block:1.4rem}#classroom article,#classroom form{margin-block:1rem;width:100%;overflow-wrap:anywhere}
+#classroom label{display:block;margin-bottom:12px}#classroom input,#classroom select{max-width:100%}
+#classroom article>*{max-width:100%}
+.model{background:white;border-radius:14px;padding:1.2rem}.model input{display:block;width:100%}.model summary{color:#05635d;cursor:pointer}
+.feature{background:radial-gradient(ellipse at top right,#126d70,transparent 75%),#10283e;color:white;padding:clamp(20px,4vw,40px);border-radius:20px;margin-bottom:24px}
+.feature small,.feature a{color:#baffee}.feature h2{margin:12px 0}.feature progress{width:100%}
+.journal{margin-block:20px}.journal form,.journal label,.journal input{max-width:100%}
+.routes article{border-top:4px solid #1c8878}.routes a,.feature a{padding:10px 0}
+#academyDock{display:none}
+@media screen and (max-width:900px){
+ html{scroll-padding-bottom:94px}
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ #academyDock{display:flex;position:fixed;inset:auto 0 0;z-index:8;background:#fff;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 24px #10283e20}
+ #academyDock a{flex:1;font-size:clamp(11px,3vw,15px);text-align:center;padding:15px 0;text-decoration:none;border-radius:12px}
+ #academyDock [aria-current]{background:#d7f5ed;color:#123650}
+ #nav{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;overflow:auto;scrollbar-width:thin;scroll-snap-type:x proximity}
+ #nav a{white-space:nowrap;scroll-snap-align:start;min-height:44px}
+ input,button,select{min-height:44px}input[type=checkbox],input[type=radio]{min-height:auto}
+}
+.unit label:has(select),.journal form,.journal input:not([type=checkbox]){width:100%}
+.unit label select{display:block;width:100%}

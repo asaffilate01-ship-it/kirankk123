@@ -1,4 +1,9 @@
+import {dashboard,track,dock} from "./dashboard.mjs";
+import {planner} from "./dispatch-path.mjs";
+import {dispatchLog} from "./dispatch-log.mjs";
 import {connection,signIn,signOut,call} from "./cloud.mjs";
+import {classroom} from "./classroom.mjs";
+import {lab} from "./lab.mjs";
 import {library,clearStudy} from "./study.mjs";
 import {
   countries,
@@ -23,7 +28,7 @@ const tabs = [
   "Work experience",
   "Travel systems",
   "Workspace",
-  "Approvals","Study & exams",
+  "Approvals","Study & exams","Practice labs","Pakistan OJT","My study",
 ];
 const options = (items) =>
   items.map((x, i) => '<option value="' + i + '">' + x + "</option>").join("");
@@ -73,7 +78,7 @@ const funding = (i) =>
   "https://www.qualifications.education.gov.uk/Qualification/" + courses[i][4];
 function catalogue() {
   main.innerHTML =
-    '<h2>Plan your learning route</h2><p>Explore proposed courses and partner awards. Levels refer to UK qualifications. Local delivery, recognition and entry requirements need confirmation.</p><div class="row"><input type="search" aria-label="Find courses" id="find" placeholder="Search subjects or skills"><select aria-label="Course type" id="type">' +
+    '<div class="feature"><small>AVIATION ACADEMY / '+region+'</small><h2>Choose your next session</h2><div class="row"><a href="#12">My study &amp; country routes →</a><a href="#10">Practice labs →</a><a href="#7">Private workspace →</a></div></div><h2>Plan your learning route</h2><p>Explore proposed courses and partner awards. Levels refer to UK qualifications. Local delivery, recognition and entry requirements need confirmation.</p><div class="row"><input type="search" aria-label="Find courses" id="find" placeholder="Search subjects or skills"><select aria-label="Course type" id="type">' +
     options(["All routes", ...new Set(courses.map((x) => x[0]))]) +
     '</select><select aria-label="Delivery" id="mode">' +
     options(["Private tuition", "Employer cohort", "Funding review"]) +
@@ -122,7 +127,7 @@ function catalogue() {
             workshops[i][3] +
             "</details></details><p>" +
             route,
-          '<a href="#9/'+i+'">Study and mock exam →</a><a href="#' + next + '">' + tabs[next] + " →</a>",
+          '<a href="#10/'+i+'">Open practice lab →</a><a href="#9/'+i+'">Study and mock exam →</a><a href="#' + next + '">' + tabs[next] + " →</a>",
         ),
       ];
     });
@@ -305,6 +310,7 @@ function licences() {
       "Use fictional flights only. DispatchDeck runs separately. No real flight release, licensing credit or automated transfer of learner data.",
     ) +
     '<div class="row">' +
+    '<a href="#11">Pakistan dispatch experience →</a>' +
     link(deck + "academy", "DispatchDeck Academy") +
     link(deck + "control", "Operations control") +
     link(deck + "academy/exam", "Dispatch practice exam") +
@@ -362,7 +368,7 @@ const referrals = {
 };
 function experience() {
   main.innerHTML =
-    '<h2>Build a placement brief</h2><p>Research targets only. No affiliation, vacancy or placement is implied.</p><div class="row"><select aria-label="Sector" id="sector">' +
+    '<a href="#11">Pakistan dispatch pathway →</a><h2>Build a placement brief</h2><p>Research targets only. No affiliation, vacancy or placement is implied.</p><div class="row"><select aria-label="Sector" id="sector">' +
     options(sectors) +
     '</select><select aria-label="Experience type" id="route">' +
     options([
@@ -794,6 +800,29 @@ async function workspace(body = { action: "read" }) {
             workspace(b);
         }),
     );
+    if(!['127.0.0.1','localhost'].includes(location.hostname)){
+      const host=document.createElement('section')
+      host.id="classroom"
+      main.querySelector("#exit").parentElement.after(host)
+      const ticket=session
+      const request=async (rpc,payload)=>{
+        if(ticket!==session||!host.isConnected)throw Error()
+        const {connection}=await import("./cloud.mjs")
+        const {url,key}=await connection()
+        const res=await fetch(url+'/rest/v1/rpc/'+rpc,{method:'POST',credentials:'omit',
+          cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
+          headers:{apikey:key,Authorization:'Bearer '+ticket,'Content-Type':'application/json'},body:JSON.stringify({b:payload})})
+        if(!res.ok)throw Error()
+        return res.json()
+      }
+      if(role!=="employer")classroom(host,role,payload=>request("academy_classroom",payload))
+      if(region==="PK")for(const entry of placements){
+        if(![14,15].includes(entry.course)||![1,2].includes(entry.sector)||!["cleared","supervised","assessed","reviewed","feedback","closed"].includes(entry.state))continue
+        const panel=document.createElement("section")
+        host.after(panel)
+        dispatchLog(panel,entry,role,payload=>request("academy_dispatch_log",payload))
+      }
+    }
   } catch {
     if (version === attempt) {
       void signOut(session);session = null;
@@ -841,7 +870,8 @@ function render() {
   clearStudy();
   attempt++;
   clearInterval(timer);
-  const n = /^#[0-9](?:\/\d{1,2})?$/.test(location.hash) ? Number(location.hash[1]) : 0;
+  const match = /^#([0-9]|10|11|12)(?:\/(?:\d{1,2}|desk|plan|review))?$/.exec(location.hash);
+  const n = match ? Number(match[1]) : 0;
   if (n !== 7 && session) {void signOut(session);session=null;}
   $("intro").textContent =
     countries[region][1] +
@@ -871,7 +901,12 @@ function render() {
     workspace,
     approvalView,
     ()=>library(main,region,x=>{active=x}),
+    ()=>{active=null;lab(main)},
+    ()=>{active=null;planner(main)},
+    ()=>dashboard(main,region),
   ][n]();
+  dock(n,region)
+  if(n===9)track(main,region)
   window.scrollTo(0, 0);
 }
 window.onhashchange = render;

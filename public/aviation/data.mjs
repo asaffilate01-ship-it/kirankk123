@@ -101,7 +101,7 @@ export const courses = [
   [
     "L2",
     "NCFE • Aviation Operations on the Ground (Knowledge)",
-    "108 guided hours • 501/1281/8",
+    "501/1281/8 • Confirm guided hours for the chosen option with NCFE",
     "Map a turnaround and explain the passenger and ramp handover.",
     "50112818",
   ],
