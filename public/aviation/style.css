@@ -208,3 +208,4 @@ textarea {
 #classroom{padding-block:1.4rem}#classroom article,#classroom form{margin-block:1rem;width:100%;overflow-wrap:anywhere}
 #classroom label{display:block;margin-bottom:12px}#classroom input,#classroom select{max-width:100%}
 #classroom article>*{max-width:100%}
+.model{background:white;border-radius:14px;padding:1.2rem}.model input{display:block;width:100%}.model summary{color:#05635d;cursor:pointer}

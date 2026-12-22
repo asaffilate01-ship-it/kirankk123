@@ -91,6 +91,26 @@ try:
   page.fill('main textarea','Fictional classroom feedback')
   page.click('button[value=reviewed]')
   page.wait_for_selector('text=Fictional classroom feedback')
+  from pathlib import Path
+  from subprocess import run
+  from tempfile import TemporaryDirectory
+  with TemporaryDirectory() as temp:
+   html=Path(temp)/'practice.html'
+   run(['node','aviation/pack-offline.mjs',str(html)],check=True)
+   page.goto(html.as_uri()+'#10')
+   page.wait_for_selector('#bench article')
+   assert page.locator('#bench article').count()==29
+   page.goto(html.as_uri()+'#10/11')
+   page.click('.model summary')
+   page.click('.model button[type=reset]')
+   page.click('.model button:not([type])')
+   assert '300' in page.locator('.model article').last.inner_text()
+   page.fill('.model input:first-of-type >> nth=0','10')
+   assert '600' in page.locator('.model article').first.inner_text()
+   assert '300' in page.locator('.model article').last.inner_text()
+   page.goto(html.as_uri()+'#9/8')
+   page.click('#start')
+   assert page.locator('#jump option').count()==100
   assert not errors,errors
   print('Passed all tabs, 3 regions, 3 viewport widths and learner API')
 finally:p.terminate()

@@ -1,3 +1,4 @@
+import {notebook} from "./workbench.mjs"
 import {courses} from './data.mjs'
 import {cases,variant} from './cases.mjs'
 import {lessons} from './lessons.mjs'
@@ -119,6 +120,7 @@ export function lab(root){
  function start(){
   const task=variant(id,round++)
   bench.innerHTML='<div class="row"><small>'+ids(id)+' • '+courses[id][1]+'</small><a href="#9/'+id+'">Study and mock exam</a></div><h2>'+task.title+'</h2><article><small>01 / Review the case</small><p>'+task.brief+'</p><form id="calc"><label>'+task.question+' <input required type="number" min="0" max="999999" step="1"></label> <button>Read update</button></form><div id="update" aria-live="polite"></div></article><p>Fictional training only. Do not enter real names, payment information or operational data.</p>'+([14,15].includes(id)?'<a href="https://dispatchdeck.co.uk/academy" referrerpolicy="no-referrer">Continue separately in DispatchDeck ↗</a>':'')
+  notebook(bench,id)
   const form=bench.querySelector('#calc'),out=bench.querySelector('#update')
   form.onsubmit=e=>{
    e.preventDefault()

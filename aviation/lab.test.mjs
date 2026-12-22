@@ -24,3 +24,16 @@ test('unknown settlement prevents duplicate charging and premature ticketing',()
  assert.equal(moveDesk('cancelled','issue'),null)
  assert.equal('reserve timeout reconcile issue accept delay transfer ack'.split(' ').reduce(moveDesk,'quoted'),'closed')
 })
+import {models,calculate} from '../public/aviation/workbench.mjs'
+test('every course has exactly one editable model, with checked boundary cases',()=>{
+ assert.deepEqual(models.flatMap(m=>m.courses).sort((a,b)=>a-b),cases.map((_,i)=>i))
+ for(const m of models){
+  assert.ok(calculate(m,m.defaults).length>1)
+  assert.throws(()=>calculate(m,m.defaults.map(()=>-1)))
+ }
+ assert.equal(calculate(models[0],models[0].defaults)[0][1],432)
+ assert.equal(calculate(models[3],models[3].defaults)[3][1],300)
+ assert.equal(calculate(models[6],models[6].defaults)[1][1],'-15 min')
+ assert.equal(calculate(models[7],[10,10,0,0])[1][1],'No valid denominator')
+})
+import './connectors/gateway.test.mjs'
