@@ -39,6 +39,10 @@ try:
    page.goto('http://127.0.0.1:8787/aviation.html?country='+locale+'#9/8')
    page.wait_for_selector('#start')
    assert page.locator('.unit').count()==21
+   assert page.locator('.workshop').count()==12
+   page.locator('.workshop summary').nth(10).click()
+   assert '17:05' in page.locator('.workshop').nth(10).inner_text()
+   assert page.evaluate('document.body.scrollWidth<=innerWidth')
    page.click('#start')
    assert page.locator('#jump option').count()==100
    page.locator('input[name=answer]').first.check()
