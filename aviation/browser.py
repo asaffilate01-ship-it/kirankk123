@@ -43,6 +43,21 @@ try:
    page.locator('.workshop summary').nth(10).click()
    assert '17:05' in page.locator('.workshop').nth(10).inner_text()
    assert page.evaluate('document.body.scrollWidth<=innerWidth')
+   page.locator('.unit input[type=checkbox]').first.check()
+   page.click('#nav a[href="#12"]')
+   page.wait_for_selector('#finder')
+   assert '1 of ' in page.inner_text('.feature')
+   assert page.locator('.routes article').count()==18
+   assert page.evaluate('document.body.scrollWidth<=innerWidth')
+   page.fill('#finder input','Highfield')
+   assert page.locator('.routes article').count()==1
+   page.click('#nav a[href="#11"]')
+   page.select_option('#track','experienced')
+   page.locator('#checks input').first.check()
+   assert '1 of 9' in page.inner_text('#remaining')
+   assert page.evaluate('document.body.scrollWidth<=innerWidth')
+   page.goto('http://127.0.0.1:8787/aviation.html?country='+locale+'#9/8')
+   assert page.locator('.unit input:checked').count()==1
    page.click('#start')
    assert page.locator('#jump option').count()==100
    page.locator('input[name=answer]').first.check()

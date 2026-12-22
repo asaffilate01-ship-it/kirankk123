@@ -7,5 +7,7 @@ create function auth.jwt() returns jsonb language sql stable as $$select current
 create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;
 \ir 001_platform.sql
 \ir 002_classroom.sql
+\ir 003_dispatch.sql
 \ir acceptance.sql
 \ir classroom-acceptance.sql
+\ir dispatch-acceptance.sql

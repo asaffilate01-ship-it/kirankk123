@@ -283,7 +283,7 @@ CREATE INDEX IF NOT EXISTS by_tenant ON events(region,ref,seq);`);
     };
     const pages = [
       "/aviation.html",
-      "/aviation/app.mjs", "/aviation/classroom.mjs", "/aviation/lab.mjs", "/aviation/workbench.mjs", "/aviation/cases.mjs",
+      "/aviation/dispatch-path.mjs", "/aviation/dispatch-log.mjs", "/aviation/dashboard.mjs", "/aviation/routes.mjs", "/aviation/app.mjs", "/aviation/classroom.mjs", "/aviation/lab.mjs", "/aviation/workbench.mjs", "/aviation/cases.mjs",
       "/aviation/cloud.mjs", "/aviation/ground.mjs", "/aviation/study.mjs", "/aviation/lessons.mjs", "/aviation/mock.mjs",
       "/aviation/practice.mjs",
       "/aviation/data.mjs",
