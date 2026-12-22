@@ -1,3 +1,4 @@
+import { academyConfig } from "./lib/academy-config";
 import "./lib/error-capture";
 import { protectWorkspaceResponse } from "./lib/private-response";
 
@@ -48,6 +49,7 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      if (new URL(request.url).pathname === "/aviation-config") return academyConfig(env);
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return protectWorkspaceResponse(request, await normalizeCatastrophicSsrResponse(response));

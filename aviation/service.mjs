@@ -109,6 +109,11 @@ CREATE INDEX IF NOT EXISTS by_tenant ON events(region,ref,seq);`);
           : [],
       };
     }
+    if(b.action==="study"){
+      check(role==="learner"&&index(b.course,courses)&&Number.isInteger(b.total)&&Number.isInteger(b.score)&&b.total>0&&b.total<=100&&b.score>=0&&b.score<=b.total)
+      save("study-"+id+"-"+b.course,{state:"practice",learner:id,module:b.course,score:b.score,total:b.total,verified:false})
+      return
+    }
     if (b.action === "apply") {
       check(
         role === "learner" &&
@@ -279,6 +284,7 @@ CREATE INDEX IF NOT EXISTS by_tenant ON events(region,ref,seq);`);
     const pages = [
       "/aviation.html",
       "/aviation/app.mjs",
+      "/aviation/cloud.mjs", "/aviation/study.mjs", "/aviation/lessons.mjs", "/aviation/mock.mjs",
       "/aviation/practice.mjs",
       "/aviation/data.mjs",
       "/aviation/style.css",

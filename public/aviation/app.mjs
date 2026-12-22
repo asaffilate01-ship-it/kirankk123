@@ -1,3 +1,5 @@
+import {connection,signIn,signOut,call} from "./cloud.mjs";
+import {library,clearStudy} from "./study.mjs";
 import {
   countries,
   approvals,
@@ -21,7 +23,7 @@ const tabs = [
   "Work experience",
   "Travel systems",
   "Workspace",
-  "Approvals",
+  "Approvals","Study & exams",
 ];
 const options = (items) =>
   items.map((x, i) => '<option value="' + i + '">' + x + "</option>").join("");
@@ -120,7 +122,7 @@ function catalogue() {
             workshops[i][3] +
             "</details></details><p>" +
             route,
-          '<a href="#' + next + '">' + tabs[next] + " →</a>",
+          '<a href="#9/'+i+'">Study and mock exam →</a><a href="#' + next + '">' + tabs[next] + " →</a>",
         ),
       ];
     });
@@ -191,7 +193,7 @@ function prep() {
   main.innerHTML =
     "<h2>IATA exam preparation</h2>" +
     notice(
-      "Independent five-question diagnostics with original questions and explanations. Official exams are separately registered. Listed official pass mark 60%, two attempts. Check current rules with IATA.",
+      "For full-length mocks open Study &amp; exams. Independent five-question diagnostics with original questions and explanations. Official exams are separately registered. Listed official pass mark 60%, two attempts. Check current rules with IATA.",
     ) +
     grid(
       sources.map(([name, h, q, t, b], i) =>
@@ -205,7 +207,7 @@ function prep() {
             b +
             " course book</p><p>" +
             link(iata(i), "Official course"),
-          button("Start 5-minute drill", "bank", i),
+          button("Start 5-minute drill", "bank", i) + '<a href="#9/'+(i+8)+'">Study and take full mock →</a>',
         ),
       ),
     );
@@ -483,28 +485,31 @@ const evidence =
 async function workspace(body = { action: "read" }) {
   const version = ++attempt;
   main.innerHTML = "<h2>Placement workspace</h2>";
-  if (!session) {
-    main.innerHTML +=
-      '<p>For provisioned pilot accounts only. Use fictional records. If your site has no academy service, practice remains available above.</p><form id="login"><label>Private access key <input type="password" required autocomplete="off"></label><button>Open workspace</button></form>';
-    $("login").onsubmit = (e) => {
-      e.preventDefault();
-      session = e.target.querySelector("input").value;
-      workspace();
-    };
-    return;
+  if(!session){
+    const pilot=['127.0.0.1','localhost'].includes(location.hostname)
+    if(!pilot){
+      try{await connection()}catch{if(version===attempt)main.innerHTML+=notice('Private workspace is awaiting its hosted connection. Open Study & exams for public practice.');return}
+    }
+    if(version!==attempt)return
+    main.innerHTML+='<p>Approved academy accounts only. Registration and live placements are closed.</p><form id="login">'+(pilot?'<label>Local pilot key <input name="key" type="password" required></label>':'<label>Email <input name="email" type="email" autocomplete="username" required></label><label>Password <input name="password" type="password" autocomplete="current-password" required></label><label>Authenticator code if enrolled <input name="otp" inputmode="numeric" autocomplete="one-time-code"></label>')+'<button>Open workspace</button></form><p role="alert" id="problem"></p>'
+    $("login").onsubmit=async e=>{
+      e.preventDefault()
+      const f=new FormData(e.target)
+      e.target.reset()
+      e.target.querySelector("button").disabled=true
+      try{
+        const token=pilot?f.get("key"):await signIn(f.get("email"),f.get("password"),f.get("otp"))
+        if(version!==attempt)return
+        session=token
+        workspace()
+      }catch{
+        if(version===attempt){$("problem").textContent="Sign-in unavailable. Check your details and authenticator.";$("login").querySelector("button").disabled=false}
+      }
+    }
+    return
   }
   try {
-    const r = await fetch("/aviation-api", {
-      method: "POST",
-      cache: "no-store",
-      redirect: "error",
-      credentials: "omit",
-      headers: {
-        Authorization: "Bearer " + session,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-    });
+    const r = ['127.0.0.1','localhost'].includes(location.hostname)?await fetch("/aviation-api",{method:"POST",cache:"no-store",credentials:"omit",redirect:"error",headers:{Authorization:"Bearer "+session,"Content-Type":"application/json"},body:JSON.stringify(body)}):await call(body,session)
     if (version !== attempt) return;
     if (!r.ok) throw Error();
     const result = await r.json();
@@ -532,6 +537,11 @@ async function workspace(body = { action: "read" }) {
       " · " +
       user.id +
       '</strong><button id="exit">Sign out</button></div><p>Use only pseudonymous pilot references. Keep the supporting evidence in the authorised system.</p>';
+    if (role==="learner"){
+      const scores=rows.filter(e=>Number.isInteger(e.module))
+      main.innerHTML+=grid(scores.map(e=>card("Self-reported practice",courses[e.module][1],e.score+"/"+e.total)))
+      if(active?.kind==="study")main.innerHTML+='<form data-action="study"><p>Save practice only • '+courses[active.course][1]+' '+active.score+'/'+active.total+'</p><button>Save to my record</button></form>'
+    }
     if (role === "learner")
       main.innerHTML +=
         '<form class="notice" data-action="apply"><label>Course <select name="course">' +
@@ -706,7 +716,7 @@ async function workspace(body = { action: "read" }) {
               !["closed", "withdrawn"].includes(e.state)
             ) {
               if (
-                active &&
+                active && active.kind!=="study" &&
                 ["requested", "screened", "prepared"].includes(e.state)
               )
                 actions +=
@@ -750,6 +760,7 @@ async function workspace(body = { action: "read" }) {
         )
       : "<p>No placement cases in this view.</p>";
     $("exit").onclick = () => {
+      void signOut(session);
       session = null;
       active = null;
       workspace();
@@ -774,6 +785,7 @@ async function workspace(body = { action: "read" }) {
             "supervision",
           ])
             if (b[k] === "on") b[k] = true;
+          if(b.action==="study")Object.assign(b,active);
           if (b.action === "practice") b.practice = active;
           if (
             b.action !== "withdraw" ||
@@ -784,7 +796,7 @@ async function workspace(body = { action: "read" }) {
     );
   } catch {
     if (version === attempt) {
-      session = null;
+      void signOut(session);session = null;
       workspace();
       main.insertAdjacentHTML(
         "beforeend",
@@ -797,6 +809,7 @@ async function workspace(body = { action: "read" }) {
 }
 main.onclick = (e) => {
   const t = e.target.dataset;
+  if(t.study!==undefined){location.hash='9/'+t.study;return}
   if (t.bank !== undefined)
     quiz(banks[t.bank], sources[t.bank][0], "bank-" + t.bank);
   if (t.lab !== undefined)
@@ -825,10 +838,11 @@ function approvalView() {
     );
 }
 function render() {
+  clearStudy();
   attempt++;
   clearInterval(timer);
-  const n = /^#[0-8]$/.test(location.hash) ? Number(location.hash[1]) : 0;
-  if (n !== 7) session = null;
+  const n = /^#[0-9](?:\/\d{1,2})?$/.test(location.hash) ? Number(location.hash[1]) : 0;
+  if (n !== 7 && session) {void signOut(session);session=null;}
   $("intro").textContent =
     countries[region][1] +
     " • " +
@@ -856,11 +870,13 @@ function render() {
     travel,
     workspace,
     approvalView,
+    ()=>library(main,region,x=>{active=x}),
   ][n]();
   window.scrollTo(0, 0);
 }
 window.onhashchange = render;
 window.addEventListener("pagehide", () => {
+  clearStudy();
   attempt++;
   session = null;
   active = null;

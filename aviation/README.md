@@ -1,3 +1,5 @@
+> Hosted setup and current scope are in [COMMISSIONING.md](COMMISSIONING.md). The SQLite server below is for local rehearsal only.
+
 # Aviation Academy pilot
 
 iTech Education owns curriculum, tutor review and qualification evidence. iTech Travel owns industry briefs, connection scenarios and potential hosts. DispatchDeck remains independent. No operational data, shared passwords, cross-site cookies, LMS writes, regulatory applications or benefit decisions.

@@ -198,3 +198,4 @@ textarea {
     break-inside: avoid;
   }
 }
+.unit{margin-block:16px}.unit details{width:100%}button:disabled{opacity:.55;cursor:default}progress{accent-color:#116d62}#answered{width:100%;margin-top:16px}#start{margin-bottom:24px}#prog{max-width:100%}fieldset legend{max-width:100%;overflow-wrap:anywhere}@media print{.unit{break-inside:avoid}.unit details{display:block}.unit label{display:none}}
