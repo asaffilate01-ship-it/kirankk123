@@ -1,0 +1,695 @@
+import {
+  countries,
+  courses,
+  sources,
+  partners,
+  sectors,
+  dispatch,
+  phases,
+} from "./data.mjs";
+import { banks, labs, workshops } from "./practice.mjs";
+const $ = (id) => document.getElementById(id),
+  main = $("main"),
+  country = $("country");
+const tabs = [
+  "Courses",
+  "Funding",
+  "IATA prep",
+  "Simulations",
+  "Dispatch",
+  "Work experience",
+  "Travel systems",
+  "Workspace",
+];
+const options = (items) =>
+  items.map((x, i) => '<option value="' + i + '">' + x + "</option>").join("");
+const grid = (items) => '<div class="grid">' + items.join("") + "</div>";
+const link = (url, title) => '<a href="' + url + '">' + title + " ↗</a>";
+const card = (group, title, body, action = "") =>
+  "<article><small>" +
+  group +
+  "</small><h3>" +
+  title +
+  "</h3><p>" +
+  body +
+  "</p>" +
+  action +
+  "</article>";
+const notice = (x) => '<div class="notice">' + x + "</div>";
+const button = (label, key, i) =>
+  "<button data-" + key + '="' + i + '">' + label + "</button>";
+const query = new URLSearchParams(location.search);
+let region = Object.hasOwn(countries, query.get("country"))
+    ? query.get("country")
+    : "UK",
+  timer,
+  active,
+  attempt = 0,
+  session = null;
+country.innerHTML = Object.entries(countries)
+  .map(([k, v]) => '<option value="' + k + '">' + v[0] + "</option>")
+  .join("");
+country.value = region;
+country.onchange = () => {
+  const url = new URL(location.href);
+  url.searchParams.set("country", country.value);
+  url.hash = "0";
+  location.assign(url);
+};
+$("links").innerHTML =
+  Object.values(countries)
+    .map((x) => link(x[2], x[1]))
+    .join("") +
+  link("https://aldermerecollege.co.uk", "Aldermere College") +
+  link("https://dispatchdeck.co.uk/academy", "DispatchDeck");
+const deck = "https://dispatchdeck.co.uk/";
+const iata = (i) =>
+  "https://www.iata.org/en/training/courses/" + sources[i][5] + "/en/";
+const funding = (i) =>
+  "https://www.qualifications.education.gov.uk/Qualification/" + courses[i][4];
+function catalogue() {
+  main.innerHTML =
+    '<h2>Plan your learning route</h2><p>Explore proposed courses and partner awards. Levels refer to UK qualifications. Local delivery, recognition and entry requirements need confirmation.</p><div class="row"><input type="search" aria-label="Find courses" id="find" placeholder="Search subjects or skills"><select aria-label="Course type" id="type">' +
+    options(["All routes", ...new Set(courses.map((x) => x[0]))]) +
+    '</select><select aria-label="Delivery" id="mode">' +
+    options(["Private tuition", "Employer cohort", "Funding review"]) +
+    '</select></div><div id="result" aria-live="polite"></div>';
+  function filter() {
+    const type = $("type"),
+      mode = $("mode").selectedIndex;
+    const cards = courses.flatMap(([l, n, h, d, id], i) => {
+      if (
+        (type.selectedIndex && l !== type.selectedOptions[0].text) ||
+        !courses[i]
+          .join(" ")
+          .toLowerCase()
+          .includes($("find").value.trim().toLowerCase())
+      )
+        return [];
+      const next =
+        l === "IATA"
+          ? 2
+          : n.includes("dispatch")
+            ? 4
+            : n.startsWith("Rail") || n.startsWith("Airline systems")
+              ? 6
+              : 3;
+      const route =
+        mode === 2
+          ? (region === "UK" && id
+              ? link(funding(i), "England funding record")
+              : "No public funding verified") +
+            ' · <a href="#1">Check options</a>'
+          : mode === 1
+            ? 'Employer brief + supervisor review · <a href="#5">Plan experience</a>'
+            : "Private study · verify tuition and exam fees separately";
+      return [
+        card(
+          l,
+          n,
+          h +
+            "</p><p>" +
+            d +
+            "</p><details><summary>Classroom exercise</summary><p>" +
+            workshops[i][1] +
+            "</p><p>" +
+            workshops[i][2] +
+            "</p><details><summary>Review criteria</summary>" +
+            workshops[i][3] +
+            "</details></details><p>" +
+            route,
+          '<a href="#' + next + '">' + tabs[next] + " →</a>",
+        ),
+      ];
+    });
+    $("result").innerHTML = "<p>" + cards.length + " routes</p>" + grid(cards);
+  }
+  for (const id of ["find", "type", "mode"]) $(id).oninput = filter;
+  filter();
+}
+function funds() {
+  main.innerHTML =
+    "<h2>Funding check · " +
+    countries[region][0] +
+    "</h2>" +
+    notice(
+      countries[region][3] +
+        " " +
+        link(countries[region][4], "Provider guidance"),
+    ) +
+    '<label>Age group <select id="age">' +
+    options(["Under 16", "16–18", "19–23", "24+"]) +
+    '</select></label><p id="guide" aria-live="polite"></p>' +
+    (region === "UK"
+      ? grid(
+          courses
+            .slice(0, 4)
+            .map(([l, n], i) =>
+              card(
+                l,
+                n,
+                "Listed to 31 July 2027 • 16–19 and " +
+                  (i < 2
+                    ? "adult local flexibilities"
+                    : "Advanced Learner Loans under the parent qualification"),
+                link(funding(i), "Check approved dates"),
+              ),
+            ),
+        )
+      : "") +
+    grid([
+      card(
+        "Private",
+        "Individual study",
+        "Ask for a written breakdown of tuition, exams, resits and equipment.",
+      ),
+      card(
+        "Employer",
+        "Sponsored learning",
+        "Agree the job description, protected study time, supervision and payment before starting.",
+      ),
+    ]);
+  $("age").onchange = () => {
+    const a = $("age").selectedIndex;
+    $("guide").textContent = !a
+      ? "Explore careers with a school or guardian."
+      : region === "UK"
+        ? a === 1
+          ? "Ask a funded school or college about its 16–19 programme and placement arrangements."
+          : "Ask an adult provider about funding eligibility and loan alternatives. Jobseekers can ask a work coach about SWAP."
+        : region === "DE"
+          ? a === 1
+            ? "Ask a local employer about Ausbildung and school requirements."
+            : "Request a training consultation before signing a contract."
+          : "Check centre approval, guardian requirements and employer sponsorship locally.";
+  };
+  $("age").onchange();
+}
+function prep() {
+  main.innerHTML =
+    "<h2>IATA exam preparation</h2>" +
+    notice(
+      "Independent five-question diagnostics with original questions and explanations. Official exams are separately registered. Listed official pass mark 60%, two attempts. Check current rules with IATA.",
+    ) +
+    grid(
+      sources.map(([name, h, q, t, b], i) =>
+        card(
+          "Study plan • " + h + " hours",
+          name,
+          q +
+            " questions · " +
+            t +
+            " minutes · " +
+            b +
+            " course book</p><p>" +
+            link(iata(i), "Official course"),
+          button("Start 5-minute drill", "bank", i),
+        ),
+      ),
+    );
+}
+function simulation() {
+  main.innerHTML =
+    "<h2>Scenario workshop</h2><p>Fictional cases for discussion. Explain your decision to your tutor and compare it with the feedback.</p>" +
+    grid(
+      labs.map(([name, task], i) =>
+        card("Lab " + (i + 1), name, task, button("Try case", "lab", i)),
+      ),
+    );
+}
+function quiz(rows, name, kind) {
+  const shuffled = (a) => {
+    const copy = a.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      let j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  };
+  main.innerHTML =
+    "<h2>" +
+    name +
+    '</h2><strong id="clock"></strong><form id="quiz">' +
+    rows
+      .map(
+        ([q, ...ans], i) =>
+          "<fieldset><legend>" +
+          (i + 1) +
+          ". " +
+          q +
+          "</legend>" +
+          shuffled(ans.slice(0, -1))
+            .map(
+              (v) =>
+                '<label><input type="radio" name="q' +
+                i +
+                '" value="' +
+                ans.indexOf(v) +
+                '"> ' +
+                v +
+                "</label>",
+            )
+            .join("") +
+          "</fieldset>",
+      )
+      .join("") +
+    "<button>Review answers</button></form>";
+  const end = Date.now() + 300000;
+  function finish() {
+    clearInterval(timer);
+    const data = new FormData($("quiz"));
+    let score = 0;
+    const result = rows.map((r, i) => {
+      const ok = data.get("q" + i) === "0";
+      if (ok) score++;
+      return card(ok ? "Correct" : "Review", r[0], r[1] + ". " + r.at(-1));
+    });
+    active = { kind, score, total: rows.length };
+    main.innerHTML =
+      "<h2>" +
+      name +
+      " · " +
+      score +
+      "/" +
+      rows.length +
+      "</h2><p>Practice result only. Tutor verification required.</p>" +
+      grid(result) +
+      '<div class="row">' +
+      button("Try again", "retry", 0) +
+      '<a href="#7">Share with assigned tutor</a></div>';
+    main.focus();
+    main.scrollIntoView();
+    $("main").querySelector("button").onclick = () => quiz(rows, name, kind);
+  }
+  $("quiz").onsubmit = (e) => {
+    e.preventDefault();
+    finish();
+  };
+  if (rows.length > 1)
+    timer = setInterval(() => {
+      const left = Math.ceil((end - Date.now()) / 1000);
+      if (left <= 0) finish();
+      else $("clock").textContent = left + " seconds left";
+    }, 250);
+  main.focus();
+  main.scrollIntoView();
+}
+function licences() {
+  main.innerHTML =
+    "<h2>Flight planning and dispatcher pathways</h2>" +
+    notice(
+      "Use fictional flights only. DispatchDeck runs separately. No real flight release, licensing credit or automated transfer of learner data.",
+    ) +
+    '<div class="row">' +
+    link(deck + "academy", "DispatchDeck Academy") +
+    link(deck + "control", "Operations control") +
+    link(deck + "academy/exam", "Dispatch practice exam") +
+    "</div>" +
+    grid(
+      dispatch.map(([n, d, url]) =>
+        card("Approval required", n, d, link(url, "Reference")),
+      ),
+    );
+}
+function experience() {
+  main.innerHTML =
+    '<h2>Build a placement brief</h2><p>Research targets only. No affiliation, vacancy or placement is implied.</p><div class="row"><select aria-label="Sector" id="sector">' +
+    options(sectors) +
+    '</select><select aria-label="Experience type" id="route">' +
+    options([
+      "Site visit",
+      "Shadowing",
+      "Employer project",
+      "Supervised placement",
+      "Paid internship",
+      "Apprenticeship",
+      "Interview",
+    ]) +
+    '</select><button id="print">Print brief</button></div><div id="brief"></div>' +
+    grid(
+      partners[region].map((x, i) =>
+        card(
+          sectors[i],
+          x,
+          "Prospective contact",
+          button("Plan with this sector", "sector", i),
+        ),
+      ),
+    );
+  function brief() {
+    const s = $("sector").selectedIndex;
+    $("brief").innerHTML = notice(
+      "<h3>" +
+        $("route").selectedOptions[0].text +
+        " • " +
+        sectors[s] +
+        "</h3><p>" +
+        partners[region][s] +
+        "</p><p>Proposed evidence — " +
+        [
+          "stand allocation review",
+          "disruption timeline",
+          "anonymised VIP itinerary",
+          "turnaround log",
+          "software QA report",
+          "ticket change comparison",
+          "service handover",
+          "supervised learning plan",
+        ][s] +
+        ".</p>Agree objectives, named supervisor, age and safeguarding checks, pay status, insurance, access, consent and feedback before attendance. Start landside unless cleared.",
+    );
+  }
+  $("sector").onchange = $("route").onchange = brief;
+  $("print").onclick = () => window.print();
+  brief();
+}
+function travel() {
+  main.innerHTML =
+    "<h2>iTech Travel • journey systems</h2><p>Follow a fictional booking across the proposed country sites. No real availability or reservations.</p>" +
+    grid(
+      [
+        "FlightLounge • compare fares",
+        "Travnexa • itinerary",
+        "Train bookings • rail connection",
+        "Viazeno • onward transfer",
+      ].map((x, i) =>
+        card(
+          "Stage " + (i + 1),
+          x,
+          [
+            "Compare fare rules, baggage and fees.",
+            "Record service requests and transfers.",
+            "Check protection across separate tickets.",
+            "Review pickup timing and access needs.",
+          ][i],
+        ),
+      ),
+    ) +
+    '<h3>Airline systems sandbox</h3><p>Trace the dependencies from search to reconciliation. Select a delay and see which services need review.</p><label>Delay in minutes <input type="number" id="delay" min="0" max="600" value="0"></label><div id="trace"></div>';
+  $("delay").oninput = () => {
+    const n = $("delay").valueAsNumber;
+    if (!Number.isFinite(n) || n < 0 || n > 600) {
+      $("trace").textContent = "Enter 0–600 minutes";
+      return;
+    }
+    $("trace").innerHTML =
+      notice(
+        "Search → inventory → reservation TRAIN-01 → ticket → check-in → boarding → baggage → OCC → settlement",
+      ) +
+      grid([
+        card(
+          "Flight",
+          "Arrival +" + n + " min",
+          "Review departure control and notify travellers.",
+        ),
+        card(
+          "Rail",
+          n > 30 ? "Review rebooking" : "Connection feasible",
+          "50 minutes scheduled • 20 minutes required",
+        ),
+        card(
+          "Transfer",
+          n > 30 ? "Reconfirm pickup" : "Keep pickup",
+          "Confirm the final itinerary before settlement.",
+        ),
+      ]);
+  };
+  $("delay").oninput();
+}
+const fields = (keys) =>
+  keys
+    .map(
+      (k) =>
+        '<label><input type="checkbox" required name="' +
+        k +
+        '"> Confirm ' +
+        k +
+        "</label>",
+    )
+    .join("");
+const evidence =
+  '<input name="evidence" aria-label="Evidence reference" placeholder="Evidence reference" pattern="[A-Za-z0-9_\\-]{2,48}" required>';
+async function workspace(body = { action: "read" }) {
+  const version = ++attempt;
+  main.innerHTML = "<h2>Placement workspace</h2>";
+  if (!session) {
+    main.innerHTML +=
+      '<p>For provisioned pilot accounts only. Use fictional records. If your site has no academy service, practice remains available above.</p><form id="login"><label>Private access key <input type="password" required autocomplete="off"></label><button>Open workspace</button></form>';
+    $("login").onsubmit = (e) => {
+      e.preventDefault();
+      session = e.target.querySelector("input").value;
+      workspace();
+    };
+    return;
+  }
+  try {
+    const r = await fetch("/aviation-api", {
+      method: "POST",
+      cache: "no-store",
+      redirect: "error",
+      credentials: "omit",
+      headers: {
+        Authorization: "Bearer " + session,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+    if (version !== attempt) return;
+    if (!r.ok) throw Error();
+    const result = await r.json();
+    if (version !== attempt) return;
+    if (body.action !== "read") return workspace();
+    const { rows, user, people } = result;
+    if (user.region !== region) throw Error();
+    const role = user.role;
+    const pick = (k) =>
+      "<label>" +
+      k +
+      ' <select required name="' +
+      k +
+      '">' +
+      people
+        .filter((x) => x.role === k)
+        .map((x) => "<option>" + x.id + "</option>")
+        .join("") +
+      "</select></label>";
+    main.innerHTML +=
+      '<div class="row"><strong>' +
+      user.region +
+      " · " +
+      role +
+      " · " +
+      user.id +
+      '</strong><button id="exit">Sign out</button></div><p>Use only pseudonymous pilot references. Keep the supporting evidence in the authorised system.</p>';
+    if (role === "learner")
+      main.innerHTML +=
+        '<form class="notice" data-action="apply"><label>Course <select name="course">' +
+        options(courses.map((c) => c[1])) +
+        '</select></label><label>Sector <select name="sector">' +
+        options(sectors) +
+        "</select></label><button>Request experience</button></form>";
+    if (["reviewer", "coordinator"].includes(role))
+      main.innerHTML +=
+        "<details><summary>P0–P12 evidence register</summary>" +
+        grid(
+          phases.map((p, i) => {
+            let e = rows.find((x) => x.phase === i);
+            return card(
+              "P" + i,
+              p,
+              (e?.state || "Outstanding") + " " + (e?.evidence || ""),
+              role === "coordinator" || e?.state === "submitted"
+                ? '<form data-action="gate" data-seq="' +
+                    (e?.seq || 0) +
+                    '" data-phase="' +
+                    i +
+                    '">' +
+                    evidence +
+                    "<button>" +
+                    (role === "coordinator" ? "Submit" : "Verify") +
+                    "</button></form>"
+                : "",
+            );
+          }),
+        ) +
+        "</details>";
+    const placements = rows.filter((e) => Number.isInteger(e.course));
+    main.innerHTML += placements.length
+      ? grid(
+          placements.map((e) => {
+            const attr = ' data-ref="' + e.ref + '" data-seq="' + e.seq + '"';
+            let actions = "";
+            if (e.next)
+              actions =
+                '<form data-action="advance"' +
+                attr +
+                ">" +
+                (e.state === "requested"
+                  ? pick("tutor") + pick("employer")
+                  : e.state === "accepted"
+                    ? fields([
+                        "age",
+                        "safeguarding",
+                        "insurance",
+                        "pay",
+                        "access",
+                        "supervision",
+                      ])
+                    : e.state === "offered"
+                      ? "<p>Share case reference, sector, course and stage with employer " +
+                        e.employer +
+                        ". Withdraw to remove future access.</p>" +
+                        fields(["consent"])
+                      : e.state === "supervised"
+                        ? '<select name="outcome"><option>revise</option><option>met</option></select>'
+                        : e.state === "reviewed"
+                          ? '<select name="outcome"><option>noVacancy</option><option>interview</option><option>furtherTraining</option></select>'
+                          : "") +
+                evidence +
+                "<button>Record " +
+                e.next +
+                "</button></form>";
+            if (
+              role === "learner" &&
+              !["closed", "withdrawn"].includes(e.state)
+            ) {
+              if (
+                active &&
+                ["requested", "screened", "prepared"].includes(e.state)
+              )
+                actions +=
+                  '<form data-action="practice"' +
+                  attr +
+                  "><button>Attach self-reported " +
+                  active.kind +
+                  " " +
+                  active.score +
+                  "/" +
+                  active.total +
+                  "</button></form>";
+              actions +=
+                '<form data-action="withdraw"' +
+                attr +
+                "><button>Withdraw request</button></form>";
+            }
+            return card(
+              sectors[e.sector] + " • " + e.state,
+              courses[e.course][1],
+              e.ref +
+                (e.practice
+                  ? "<br>Unverified drill " +
+                    e.practice.kind +
+                    " " +
+                    e.practice.score +
+                    "/" +
+                    e.practice.total
+                  : "") +
+                (e.assessment ? "<br>Assessment " + e.assessment : "") +
+                (e.feedback ? "<br>Feedback " + e.feedback : "") +
+                (e.evidence ? "<br>Latest evidence " + e.evidence : "") +
+                (e.history
+                  ? "<details><summary>Case history</summary>" +
+                    e.history.map((x) => x.join(" · ")).join("<br>") +
+                    "</details>"
+                  : ""),
+              actions,
+            );
+          }),
+        )
+      : "<p>No placement cases in this view.</p>";
+    $("exit").onclick = () => {
+      session = null;
+      active = null;
+      workspace();
+    };
+    main.querySelectorAll("form").forEach(
+      (form) =>
+        (form.onsubmit = (event) => {
+          event.preventDefault();
+          const b = {
+            ...form.dataset,
+            ...Object.fromEntries(new FormData(form)),
+          };
+          for (const k of ["course", "sector", "seq", "phase"])
+            if (k in b) b[k] = Number(b[k]);
+          for (const k of [
+            "consent",
+            "age",
+            "safeguarding",
+            "insurance",
+            "pay",
+            "access",
+            "supervision",
+          ])
+            if (b[k] === "on") b[k] = true;
+          if (b.action === "practice") b.practice = active;
+          if (
+            b.action !== "withdraw" ||
+            confirm("Withdraw this placement and revoke employer access?")
+          )
+            workspace(b);
+        }),
+    );
+  } catch {
+    if (version === attempt) {
+      session = null;
+      workspace();
+      main.insertAdjacentHTML(
+        "beforeend",
+        notice(
+          "Workspace unavailable or action declined. Check the country, key, case stage and service configuration. Refresh before retrying.",
+        ),
+      );
+    }
+  }
+}
+main.onclick = (e) => {
+  const t = e.target.dataset;
+  if (t.bank !== undefined)
+    quiz(banks[t.bank], sources[t.bank][0], "bank-" + t.bank);
+  if (t.lab !== undefined)
+    quiz([labs[t.lab].slice(1)], labs[t.lab][0], "lab-" + t.lab);
+  if (t.sector !== undefined) {
+    $("sector").selectedIndex = +t.sector;
+    $("sector").onchange();
+    $("brief").scrollIntoView();
+  }
+};
+function render() {
+  attempt++;
+  clearInterval(timer);
+  const n = /^#[0-7]$/.test(location.hash) ? Number(location.hash[1]) : 0;
+  if (n !== 7) session = null;
+  $("intro").textContent =
+    countries[region][1] +
+    " • " +
+    countries[region][0] +
+    "  /  Classroom, employer training and practical labs";
+  $("nav").innerHTML = tabs
+    .map(
+      (t, i) =>
+        '<a href="#' +
+        i +
+        '" ' +
+        (n === i ? 'aria-current="page"' : "") +
+        ">" +
+        t +
+        "</a>",
+    )
+    .join("");
+  [catalogue, funds, prep, simulation, licences, experience, travel, workspace][
+    n
+  ]();
+  window.scrollTo(0, 0);
+}
+window.onhashchange = render;
+window.addEventListener("pagehide", () => {
+  attempt++;
+  session = null;
+  active = null;
+  main.replaceChildren();
+});
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) render();
+});
+render();
