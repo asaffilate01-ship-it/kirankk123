@@ -224,3 +224,5 @@ textarea {
  #nav a{white-space:nowrap;scroll-snap-align:start;min-height:44px}
  input,button,select{min-height:44px}input[type=checkbox],input[type=radio]{min-height:auto}
 }
+.unit label:has(select),.journal form,.journal input:not([type=checkbox]){width:100%}
+.unit label select{display:block;width:100%}
