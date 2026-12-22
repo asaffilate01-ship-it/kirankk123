@@ -36,6 +36,21 @@ try:
     page.click('form[data-action=practice] button')
     page.wait_for_selector('text=Unverified drill')
     page.click('#exit')
+   page.goto('http://127.0.0.1:8787/aviation.html?country='+locale+'#9/8')
+   page.wait_for_selector('#start')
+   assert page.locator('.unit').count()==21
+   page.click('#start')
+   assert page.locator('#jump option').count()==100
+   page.locator('input[name=answer]').first.check()
+   page.click('#next')
+   page.click('#flag')
+   page.select_option('#jump','0')
+   assert page.locator('input:checked').count()==1
+   page.once('dialog',lambda d:d.accept())
+   page.click('#submit')
+   page.wait_for_selector('#review')
+   assert page.locator('.unit').count()==100
+   assert page.evaluate('document.body.scrollWidth<=innerWidth')
   assert not errors,errors
   print('Passed all tabs, 3 regions, 3 viewport widths and learner API')
 finally:p.terminate()
