@@ -13,3 +13,9 @@ The private documents, replies and exported proposals stay outside this reposito
 Leave INVESTOR_SELECTION_BASE64 unset for local-file mode. Only after approval of the document and the entire investor audience, an operator can supply the exact selector as single-line base64 in a server-only runtime secret if the hosting size limit permits it. This exposes the document to every holder of the investor password. Never use a VITE_ variable, commit the value, put it in a URL or bind the founder document. An incorrect release fails closed. Remove the binding to revert. No database changes are needed.
 
 To rotate an approved file, check its contents and permissions privately, update only the corresponding fingerprint, and validate the cross-role rejection, export, import, print and lock flows with synthetic data. For a changed catalogue, check the ID mapping against the approved exporter before adding entries. Run the group platform tests and build.
+
+## Division workflow
+
+The primary operating division is independent of industry and territory. Assign each catalogue ID once in src/lib/divisions.ts. The private register can contain regional proposals, aliases and additional projects. It is separate from the website's financial model.
+
+The native picker allows either a division or its constituent brands. Use the latest English division selector for the whole group route and the full register. Open the matching division Founder Desk for division and group replies. Earlier releases still work for their original brand requests. A locally edited file has a different release fingerprint and is for offline use pending review. Never publish the ownership editor, partner register or actual proposals.

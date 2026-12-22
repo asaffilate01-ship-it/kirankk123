@@ -1,3 +1,4 @@
+import { divisionOf, divisions } from "@/lib/divisions";
 import promoHero from "@/assets/promo-tech-hero.jpg";
 import { BrandLogoBox } from "@/components/dashboard/BrandLogoBox";
 import { MobileTabBar } from "@/components/MobileTabBar";
@@ -40,14 +41,16 @@ export const Route = createFileRoute("/portfolio")({
 function PublicPortfolio() {
   const { lang } = useLang();
   const lock = useServerFn(lockPortfolio);
+  const [division, setDivision] = useState("");
   const [query, setQuery] = useState("");
   const [country, setCountry] = useState<CountryId | "all">("all");
   const [sector, setSector] = useState<SectorId | "all">("all");
   const q = query.trim().toLowerCase();
   const brands = useMemo(() => BRANDS.filter((brand) =>
+    (!division || divisionOf(brand.id) === division) &&
     (country === "all" || countryOf(brand) === country) &&
     (sector === "all" || sectorOf(brand) === sector) &&
-    (!q || [brand.name, brand.tagline, brand.audience, brandPlainLanguage(brand, lang), ...brand.features].some((value) => value.toLowerCase().includes(q)))
+    (!q || [brand.name, divisionOf(brand.id), brand.tagline, brand.audience, brandPlainLanguage(brand, lang), ...brand.features].some((value) => value.toLowerCase().includes(q)))
   ).sort((a, b) => {
     const rank = (brand: Brand) => {
       if (brand.family === "TRAVENEXA") return 4;
@@ -59,7 +62,7 @@ function PublicPortfolio() {
     if (ra !== rb) return ra - rb;
     if (ra === 0 && a.group !== b.group) return (a.group ?? "").localeCompare(b.group ?? "");
     return a.name.localeCompare(b.name);
-  }), [country, sector, q, lang]);
+  }), [country, sector, q, lang, division]);
 
 
   return (
@@ -72,7 +75,7 @@ function PublicPortfolio() {
 
         <section className="mx-auto max-w-7xl px-4 pt-6"><Card className="flex flex-wrap items-center justify-between gap-4 p-4"><div><h2 className="font-semibold">{lang === "de" ? "Konzern-Cockpit" : "Group command centre"}</h2><p className="text-sm text-muted-foreground">{lang === "de" ? "Planung, Register-Nachweise und Freigabekriterien." : "Planning, registry evidence and release acceptance."}</p></div><Button asChild variant="outline" className="min-h-11"><Link to="/internal">{lang === "de" ? "Cockpit öffnen" : "Open command centre"}</Link></Button></Card></section>
         <section id="brands" className="mx-auto max-w-7xl px-4 py-8 md:py-10"><div className="mb-4 md:mb-5"><h2 className="text-xl font-semibold sm:text-2xl">{t("Browse every brand")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Filter by territory, sector or a word describing the service you need.")}</p></div>
-          <Card className="portfolio-filters mb-5 p-3 sm:p-4"><div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_180px_210px_auto]"><div className="relative"><Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" /><Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Search brand, audience or purpose")} className="pl-9" /></div><Select value={country} onValueChange={(value) => setCountry(value as CountryId | "all")}><SelectTrigger className="h-11 md:h-9"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">{t("All territories")}</SelectItem>{COUNTRIES.map((item) => <SelectItem key={item.id} value={item.id}>{item.flag} {t(countryLabel(item.id))}</SelectItem>)}</SelectContent></Select><Select value={sector} onValueChange={(value) => setSector(value as SectorId | "all")}><SelectTrigger className="h-11 md:h-9"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">{t("All sectors")}</SelectItem>{SECTORS.map((item) => <SelectItem key={item.id} value={item.id}>{t(item.label)}</SelectItem>)}</SelectContent></Select><Button variant="outline" className="h-11 md:h-9" onClick={() => { setQuery(""); setCountry("all"); setSector("all"); }}>{t("Clear filters")}</Button></div><p className="mt-2 text-xs text-muted-foreground">{brands.length} {t("brands shown")}</p></Card>
+          <Card className="portfolio-filters mb-5 p-3 sm:p-4"><div className="grid gap-2 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_165px_185px_220px_auto]"><div className="relative"><Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" /><Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Search brand, audience or purpose")} className="pl-9" /></div><Select value={country} onValueChange={(value) => setCountry(value as CountryId | "all")}><SelectTrigger className="h-11 md:h-9"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">{t("All territories")}</SelectItem>{COUNTRIES.map((item) => <SelectItem key={item.id} value={item.id}>{item.flag} {t(countryLabel(item.id))}</SelectItem>)}</SelectContent></Select><Select value={sector} onValueChange={(value) => setSector(value as SectorId | "all")}><SelectTrigger className="h-11 md:h-9"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">{t("All sectors")}</SelectItem>{SECTORS.map((item) => <SelectItem key={item.id} value={item.id}>{t(item.label)}</SelectItem>)}</SelectContent></Select><select aria-label={lang==="de"?"Geschäftsbereich":"Division"} className="h-10 w-full rounded-md border bg-background px-2 text-sm" value={division} onChange={e=>setDivision(e.target.value)}><option value="">{lang==="de"?"Alle Geschäftsbereiche":"All divisions"}</option>{divisions.map(d=><option key={d}>{d}</option>)}</select><Button variant="outline" className="h-11 md:h-9" onClick={() => { setDivision(""); setQuery(""); setCountry("all"); setSector("all"); }}>{t("Clear filters")}</Button></div><p className="mt-2 text-xs text-muted-foreground">{brands.length} {t("brands shown")}</p></Card>
           {brands.length ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{brands.map((brand) => <PublicBrandCard key={brand.id} brand={brand} lang={lang} />)}</div> : <Card className="p-10 text-center text-sm text-muted-foreground">{t("No brands match these filters.")}</Card>}
         </section>
 
@@ -102,7 +105,7 @@ function PublicBrandCard({ brand, lang }: { brand: Brand; lang: "en" | "de" }) {
         ? "Hybrid-funded — two different paid services are presented and priced separately."
         : "Business-funded — the relevant business customer pays; the user side is not charged a second platform fee.";
   return (
-    <Card className="portfolio-brand-card flex flex-col p-4"><div className="flex items-start gap-3"><BrandLogoBox src={brandLogo(brand.id, lang)} name={brand.name} color={brand.color} /><div className="min-w-0"><h3 className="font-semibold">{brand.name}</h3><p className="mt-0.5 text-xs text-muted-foreground">{t(brand.tagline)}</p><div className="mt-2 flex flex-wrap gap-1"><Badge variant="secondary" className="text-[11px]">{t(countryLabel(countryOf(brand)))}</Badge><Badge variant="outline" className="text-[11px]">{t(sectorLabel(sectorOf(brand)))}</Badge></div></div></div>
+    <Card className="portfolio-brand-card flex flex-col p-4"><div className="flex items-start gap-3"><BrandLogoBox src={brandLogo(brand.id, lang)} name={brand.name} color={brand.color} /><div className="min-w-0"><h3 className="font-semibold">{brand.name}</h3><p className="mt-0.5 text-xs text-muted-foreground">{t(brand.tagline)}</p><div className="mt-2 flex flex-wrap gap-1"><Badge variant="secondary" className="text-[11px]">{t(countryLabel(countryOf(brand)))}</Badge><Badge variant="outline" className="text-[11px]">{t(sectorLabel(sectorOf(brand)))}</Badge><Badge>{divisionOf(brand.id)}</Badge></div></div></div>
       <div className="mt-4 rounded-lg bg-primary/5 p-3"><p className="text-[10px] font-semibold uppercase tracking-wide text-primary">{t("What it does")}</p><p className="mt-1 text-sm leading-relaxed">{brandPlainLanguage(brand, lang)}</p></div>
       <div className="mt-3"><p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t("Who it helps")}</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t(brand.audience)}</p></div>
       <div className="mt-3"><p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t("How it is funded")}</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t(funding)}</p></div>
