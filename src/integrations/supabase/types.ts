@@ -20,6 +20,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      academy_classroom: { Args: { b: Json }; Returns: Json }
+      academy_dispatch_log: { Args: { b: Json }; Returns: Json }
       academy_workspace: { Args: { b: Json }; Returns: Json }
     }
     Enums: {
