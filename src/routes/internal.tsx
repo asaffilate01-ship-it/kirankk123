@@ -1,3 +1,4 @@
+import { InvestorWorkspace } from "@/components/investor-workspace";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Activity, Boxes, ExternalLink, ListChecks, Upload, ShieldCheck } from "lucide-react";
@@ -78,6 +79,7 @@ function GroupWorkspace() {
         subtitle={tr("Planning and imported evidence", "Planung und importierte Nachweise")}
         onLock={async () => { clearSnapshot(); await lock({}); window.location.assign("/portfolio/unlock"); }} />
       <main id="workspace-main" tabIndex={-1} className="mx-auto max-w-7xl space-y-8 px-4 py-8 pb-tabbar sm:px-6 md:pb-12">
+        <InvestorWorkspace role="founder" />
         <section id="overview" className="scroll-mt-32 space-y-5">
           <div className="rounded-2xl border bg-card p-5 shadow-sm sm:p-8">
             <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">iTechLounge / Group</p>
